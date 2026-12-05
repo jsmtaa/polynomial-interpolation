@@ -1,0 +1,49 @@
+# Task board
+
+Status values: `todo` · `in progress` · `blocked` (give the reason) · `review` · `done`
+(only the orchestrator sets `done`). Agents update only the status and notes of their
+own tasks. The orchestrator adds tasks.
+
+Order: M1 → M2 → M3–M7 (any order) → M8 → M9. U1 can start after M1. U2–U5 start after M8.
+
+## Math agent
+
+| ID | Status | Depends | Task | Done when |
+|---|---|---|---|---|
+| M1 | todo | — | Scaffolding: `src/namespace.js`, `src/config.js` (MAX_POINTS = 10 for now), `tests/load.js` per ARCHITECTURE "Loading". Until U1 rewrites `index.html`, `load.js` may take a fixed list of scripts, but it must switch to reading `index.html` once U1 lands. | `npm test` runs (even with 0 tests) |
+| M2 | todo | M1 | `PCF.Frac` per the contract, including `toDecimal` per D-008 | Tests cover parsing (int, decimal, exponent, p/q, invalid), arithmetic, lowest terms, sign normalization, D-008 boundaries (10⁻⁴, 10⁶), huge values |
+| M3 | todo | M2 | `matrix.vandermonde`, `matrix.gaussianEliminate` with Step data, pivoting per D-004 | **Slide example** gives exactly 1/40, −21/40, 29/20, 2. A zero-pivot case produces a `swap` step. Singular input throws. |
+| M4 | todo | M3 | `matrix.gaussJordanInverse` | A·A⁻¹ = I exactly, and A⁻¹y equals the elimination result for the slide example and for random cases |
+| M5 | todo | M2 | `PCF.poly.evaluate`, `PCF.poly.sample` (D-010) | P(xᵢ) = yᵢ exactly for the slide example. `sample` returns `count` points in [xMin, xMax]. |
+| M6 | todo | M2 | `PCF.validate.parsePoints` | Each error case has a test and a clear message |
+| M7 | todo | M2 | `PCF.random.randomPoints`, Fisher–Yates (D-011) | Distinct x, within range, correct decimals. Throws on impossible settings. A comment explains why Fisher–Yates is unbiased. |
+| M8 | todo | M3–M7 | `PCF.fit.fitPolynomial` (leave out `verification`: O-001) | Slide example end to end. `inverse()` is lazy (not computed until called). |
+| M9 | todo | M8 | **Benchmark** for O-002: time `fitPolynomial` and `inverse()` for n = 5…60 with realistic inputs (manual-style decimals, random-mode ranges, market-scale values like 58.1234). Put the script in `tools/`. | A table of n vs time and fraction size, plus a **proposal** for MAX_POINTS, WARN_DEGREE, and RANDOM_LIMITS, reported to the orchestrator. Rendering cost gets checked with ui later. |
+| M10 | blocked | M8, user data | `tools/` script: raw file → `data/market.js` per `docs/DATA.md`; fill in the Preparation log | Blocked: waiting for the raw download, O-003, O-004 |
+
+## UI agent
+
+| ID | Status | Depends | Task | Done when |
+|---|---|---|---|---|
+| U1 | todo | M1 | Split the old `index.html`: markup in `index.html`, CSS in `styles/main.css`, Chart.js 4.4.1 into `vendor/`, script tags in the ARCHITECTURE order, UI code in `src/ui/`. The old inline math is removed once M8 exists. Until then it can stay in a temporary `src/ui/legacy-math.js`. | Page works by double-click with no network and no console errors |
+| U2 | todo | M8 | Input: manual table taking text (fractions allowed) → `validate.parsePoints`. Random controls (n, ranges within `config.RANDOM_LIMITS`). Market mode from `PCF.data.market` (label sample data). Degree warning (D-014). | Each mode fills the table and solves. Errors show inline. |
+| U3 | todo | M8 | Steps: substitution in both forms (slide 3), augmented matrix, elimination steps with pivot highlight, back substitution. **Global fraction/decimal toggle** (D-007, D-008). | Slide example reads like the slides. The toggle reformats everything without solving again. |
+| U4 | todo | M8 | Hidden "Inverse (Gauss–Jordan)" section (`<details>`). Calls `result.inverse()` only when opened (D-006). | Closed: inverse is never computed. Open: steps are shown and x = A⁻¹y matches. |
+| U5 | todo | M8 | Result: equation text (following the toggle), graph from `poly.sample`, month labels in market mode | Slide example graph passes through the 4 points |
+| U6 | blocked | O-001 | Verification display | Blocked on O-001 |
+
+## Orchestrator
+
+| ID | Status | Task |
+|---|---|---|
+| X1 | blocked | `git init` and first commit. Blocked: git is not installed on this machine. |
+| X2 | todo | Review and integrate each `review` task, then commit |
+| X3 | todo | Remove the old single-file code once U1–U5 are done |
+| X4 | blocked | Online hosting (O-007) |
+
+## Requests
+
+Cross-agent requests and contract-change proposals go here, as
+`- [from → to] request (task ID)`. The orchestrator resolves them.
+
+(none)

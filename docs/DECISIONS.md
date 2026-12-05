@@ -1,0 +1,61 @@
+# Decisions
+
+Decided items (D-xxx) are final until the user changes them. Open items (O-xxx) must not
+be decided by agents. Only the orchestrator edits this file, on the user's instruction.
+To change a decision: mark the old one `superseded by D-yyy` and add the new one.
+
+## Decided
+
+| ID | Decision | Why |
+|---|---|---|
+| D-001 | **Interpolation**, not regression: degree n−1 through all n points. | The professor's slides define the problem this way. |
+| D-002 | The **matrix method** is the core of the project. Methods that skip the matrix (Newton, barycentric, splines, big-data handling) are set aside as a possible future extension. | The purpose of the project is to show matrix processes and linear algebra. |
+| D-003 | **Exact rational arithmetic** (BigInt fractions) for solving and verifying. Floating-point numbers are used only for drawing the graph. | Removes rounding error completely. With floats and x = 1..n, verification fails from n = 10 (see Measurements). Also matches solving by hand with fractions. |
+| D-004 | Pivoting: **swap rows only when the pivot is zero** (use the first row below with a nonzero entry). | Partial pivoting exists to reduce float rounding, which exact arithmetic doesn't have. This keeps the steps the same as solving by hand. |
+| D-005 | Show the **substitution step** (each point → one equation, in both forms) before the matrix. | This is how slide 3 does it. |
+| D-006 | Gaussian elimination + back substitution is the main method. **A⁻¹ by Gauss–Jordan** is in a section that is **hidden by default** and **computed only when opened** (lazy). | Matches the slides' x = A⁻¹b without slowing every solve. Computing the inverse takes more work than elimination, so the visible method stays elimination. |
+| D-007 | A **toggle switches all displayed numbers** (coefficients, matrices, steps) between exact fractions and decimals. Default: fractions. | The user wants both forms available. Applying the toggle everywhere keeps the display consistent. |
+| D-008 | Number display. **Fraction mode:** `p/q` in lowest terms, or an integer. **Decimal mode:** 6 significant digits, switching to scientific notation (`1.23457e-5`) when \|v\| < 10⁻⁴ or \|v\| ≥ 10⁶. Decimals are computed **from the exact fraction**, never through a float. | Fixed decimal places hide tiny coefficients: the old program showed them as 0. Computing from the fraction avoids float overflow and underflow for huge numerators or denominators. |
+| D-009 | **No rescaling of x.** The equation is in the original x. | Rescaling only fixes float rounding, which D-003 removes. |
+| D-010 | Graph points are computed by **evaluating P exactly** at each sample x and only then converting to a float. | Float evaluation of high-degree polynomials can lose all accuracy through cancellation. |
+| D-011 | Random mode: the user picks n and the x and y ranges. x-values are distinct integers chosen by a **Fisher–Yates shuffle**. Upper limits come from the benchmark (O-002). | Unbiased: every choice of x-values is equally likely, which can be proven. The old `sort(() => Math.random() - 0.5)` was biased. |
+| D-012 | Manual input accepts **integers, decimals, and fractions** (`p/q`). | Exact arithmetic means typed fractions are kept exactly. |
+| D-013 | Points stay **in the order entered**. No sorting. | Matches the slides, where (4, 1) comes before (2, 3). |
+| D-014 | At high degree, show a **warning** ("the curve may swing strongly between points"). It never blocks solving. The threshold comes from the benchmark (O-002). | Runge's phenomenon is a property of the data. The user should see it, not be stopped by it. |
+| D-015 | Market data: **monthly averages**, stored as a **`.js` file** in the repo. The user downloads the raw data. x = month index 1..n, and the graph labels the x-axis with month names. | `.js` loads offline on `file://` while `fetch()` does not. Monthly averages smooth out single-day spikes. Month indexes keep x small. |
+| D-016 | **No explanation or presentation sections** on the site. | The presentation is a separate slideshow. |
+| D-017 | Runs **locally** (double-click) and **online** for classmates. Chart.js is **stored in the repo** (vendored). | Works without internet during the defense. The hosting choice is O-007. |
+| D-018 | **Split into files**, loaded as **classic scripts** that share one global namespace, `PCF`. | Easier to organize and test. ES modules are blocked on `file://`. |
+| D-019 | Tests use **Node's built-in test runner**, with the slide example as a required test. | No dependencies, and it proves the program reproduces the professor's own example. |
+| D-020 | The project uses **git**. The orchestrator commits. | History to fall back on, and evidence of iteration. |
+| D-021 | The program interpolates **the raw points it is given**. Summarizing, splitting, or windowing data is the user's responsibility. For the market dataset, the project author is the user and documents the preparation in `docs/DATA.md`. | Summarizing requires knowing what the data means. The program would have to guess. |
+
+## Open
+
+| ID | Question | Notes |
+|---|---|---|
+| O-001 | **Verification.** The user answered "skip both" to the question about the residual check and the Lagrange cross-check. That conflicts with the original requirement that the output "verifies the answer". | Waiting for clarification. Don't build verification until this is resolved. |
+| O-002 | **Point limit and warning threshold.** The user wants the highest limit that doesn't break. | Set from the benchmark (task M9): speed of exact solving and of rendering. |
+| O-003 | **Final dataset.** The BSP peso–dollar rate is tentative. | |
+| O-004 | **Market range.** About 23 months (2025 onward), or chosen months around significant turning points? | Choosing points is data curation. It must be documented in `docs/DATA.md`. |
+| O-005 | **Market sub-range:** can the user pick which months to fit? | Undecided. |
+| O-006 | **Visual style.** | Deferred by the user. |
+| O-007 | **Hosting** for classmates (e.g. GitHub Pages). | Static site, so any static host works. |
+| O-008 | **Deadline.** | Not given yet. |
+
+## Measurements
+
+**2026-12-05: float solver from the original `index.html`.** Known polynomials with
+coefficients in [−1, 1], solved by Gaussian elimination with partial pivoting and
+checked by the program's own PASS test.
+
+| n (degree) | Condition number, x = 1..n | PASS | Condition number, x in [−1, 1] | PASS |
+|---|---|---|---|---|
+| 6 (5) | 1.2e6 | yes | 1.9e2 | yes |
+| 9 (8) | 6.4e10 | yes | 6.6e3 | yes |
+| 10 (9) | 3.3e12 | **no** | 2.1e4 | yes |
+| 13 (12) | 7.8e17 | no (error 0.26) | 5.9e5 | yes (error 4e-12) |
+| 20 (19) | 3.1e31 | no (error 7e11) | 1.8e9 | yes (error 2e-9) |
+
+Conclusion: with floats, the old limit of 10 points was already at the failure point for
+day or month numbers. This led to D-003.

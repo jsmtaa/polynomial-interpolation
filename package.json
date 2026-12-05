@@ -1,0 +1,12 @@
+{
+  "name": "polynomial-curve-fitting",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Polynomial interpolation through n points using matrices, shown step by step.",
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.js\""
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
