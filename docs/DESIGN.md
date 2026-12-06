@@ -59,6 +59,19 @@ accent colour, and margin notes. It borrows *ideas* (not looks) from math tools:
 Every new element follows the typeui fundamentals in `.claude/skills/typeui-fundamentals/`
 where this brief is silent. This brief wins on concrete choices.
 
+## Round 3: colour refinement (D-027, chosen by the user 2026-12-06)
+
+Checked against the typeui fundamentals (colour pillar). Keep the notebook look; fix:
+
+11. **Colour budget.** One strong colour leads. Point colours appear only on small marks
+    (tags, dots, row markers, the traced row), not on whole lines of text.
+12. **Colour-blind-safe point palette.** Based on the Okabe–Ito palette, each colour
+    darkened along its own hue until it is at least 4.5:1 on paper and on the highlight.
+13. **Accent separate from the points.** One deep ink-blue for actions and the pivot,
+    a hue no point colour uses (replaces the rust accent).
+14. **Lifted panels.** Matrix and graph panels clearly separate from the paper (a
+    slightly different surface and a soft edge), still light and calm.
+
 ## Look
 
 - **Background:** warm off-white paper (around `#FBF8F1`). A faint grid only on the matrix
