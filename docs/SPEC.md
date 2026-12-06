@@ -48,9 +48,23 @@ A collapsed section that, when opened, computes **A⁻¹ by Gauss–Jordan elimi
 shows its steps, and shows x = A⁻¹y giving the same coefficients, matching the slides'
 "x = A⁻¹b" (D-006).
 
-### 6. Verification
+### 6. Verification (D-029)
 
-Open, see O-001.
+A checklist on the page, each check marked **Pass** or **Fail** (word and icon, not colour
+only). All checks are exact (D-003), so "pass" means exactly equal, not "close enough".
+
+1. **Inputs:** n points, every value an exact number, n ≤ MAX_POINTS.
+2. **Distinct x-values:** no two points share an x (otherwise no unique polynomial).
+3. **Matrix built correctly:** every row of A equals [xᵢ^(n−1), …, xᵢ, 1], recomputed.
+4. **Unique solution:** after elimination A is upper triangular and every pivot is
+   nonzero (so det A ≠ 0).
+5. **Solution solves the system:** A·c = y exactly, row by row (residual 0).
+6. **Curve through every point:** P(xᵢ) = yᵢ exactly for each point, one line per point
+   in its point colour.
+7. **Degree:** n coefficients, degree n − 1.
+8. **Inverse cross-check** (only when the inverse is computed, D-006): A·A⁻¹ = I and
+   A⁻¹y equals the elimination coefficients. Until then it shows "not run" with a button
+   that runs it.
 
 ### 7. Result
 

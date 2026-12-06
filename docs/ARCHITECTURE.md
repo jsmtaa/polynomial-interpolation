@@ -15,6 +15,7 @@ src/math/polynomial.js     PCF.poly: exact evaluation, graph sampling          [
 src/math/validate.js       PCF.validate: parse and check user input            [math]
 src/math/random.js         PCF.random: Fisher–Yates random points              [math]
 src/math/fit.js            PCF.fit: the full pipeline used by the UI           [math]
+src/math/verify.js         PCF.verify: the verification checklist (D-029)      [math]
 data/market.js             PCF.data.market: the stored dataset (docs/DATA.md)  [math]
 data/raw/                  raw files downloaded by the user (no agent edits)   [user]
 src/ui/*.js                rendering and event wiring (internal to ui)         [ui]
@@ -40,7 +41,7 @@ Classic scripts, in this order in `index.html`:
 1. `vendor/chart.umd.min.js`
 2. `src/namespace.js`
 3. `src/config.js`
-4. `src/math/fraction.js`, `matrix.js`, `polynomial.js`, `validate.js`, `random.js`, `fit.js`
+4. `src/math/fraction.js`, `matrix.js`, `polynomial.js`, `validate.js`, `random.js`, `verify.js`, `fit.js`
 5. `data/market.js`
 6. `src/ui/*.js` (ui decides the order among these)
 
@@ -152,9 +153,26 @@ fitPolynomial(points: [{ x: Frac, y: Frac }]) → {
   substitution:  [{ x: Frac, y: Frac, row: Frac[] }]   row = that point's row of A (slide 3 step)
   elimination:   Step[]                  from gaussianEliminate
   inverse():     { inverse, steps, coeffsViaInverse: Frac[] }   lazy and memoized (D-006)
-  verification:  (not defined yet; waiting on O-001)
+  verification:  Check[]                 checks 1–7 of SPEC §6, computed in fitPolynomial
 }
 ```
+
+`inverse()` also returns `checks: Check[]` (check 8: ids `inverse-identity`,
+`inverse-agrees`).
+
+`PCF.verify.run(points, result) → Check[]` computes checks 1–7 from the points and a
+result. It is separate so tests can pass a tampered result and see a check **fail**.
+
+```
+Check = { id: 'inputs' | 'distinct-x' | 'vandermonde' | 'pivots' | 'residual'
+              | 'through-points' | 'degree' | 'inverse-identity' | 'inverse-agrees',
+          pass: boolean,
+          items?: [{ index: i, pass: boolean, got: Frac, expected: Frac }] }
+          items: per-row / per-point detail where it applies (vandermonde, residual,
+          through-points); index is 0-based
+```
+
+Checks carry data, not text: the UI writes the sentences (as with Step).
 
 ### `PCF.data.market`
 

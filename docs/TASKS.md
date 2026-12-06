@@ -20,6 +20,7 @@ Order: M1 → M2 → M3–M7 (any order) → M8 → M9. U1 can start after M1. U
 | M8 | done: slide example end to end; inverse() lazy and memoized (tested with a call counter) | M3–M7 | `PCF.fit.fitPolynomial` (leave out `verification`: O-001) | Slide example end to end. `inverse()` is lazy (not computed until called). |
 | M9 | done: tools/benchmark.js (seeded, 20 s budget per input style); table and proposal in report, config unchanged (O-002) | M8 | **Benchmark** for O-002: time `fitPolynomial` and `inverse()` for n = 5…60 with realistic inputs (manual-style decimals, random-mode ranges, market-scale values like 58.1234). Put the script in `tools/`. | A table of n vs time and fraction size, plus a **proposal** for MAX_POINTS, WARN_DEGREE, and RANDOM_LIMITS, reported to the orchestrator. Rendering cost gets checked with ui later. |
 | M10 | done: tools/make-market.js → data/market.js (23 points, Monthly Average only); test checks file = tool output and spot values; Preparation log text in report | M8 | `tools/` script: raw HTML (D-022) → `data/market.js` per `docs/DATA.md`, range per D-023 given as a setting (O-005 is open). Fill in the Preparation log. | `data/market.js` has 23 points, 2025-01 (x = 1) to 2026-11 (x = 23), y exactly as printed in the raw file. A test checks a few values against the raw file. Raw file: `data/raw/bsp-php-usd-2022-01-to-2026-11.html` (Excel-exported HTML, declares windows-1252). |
+| M11 | todo | M8 | `src/math/verify.js`: `PCF.verify.run` and `verification` in `fitPolynomial`; check 8 in `inverse()` (D-029, contract). | Slide example: all pass. For each check, a test with a tampered result (wrong coeff, wrong matrix entry, zero pivot, duplicate x, …) makes exactly that check fail. |
 
 ## UI agent
 
@@ -30,7 +31,8 @@ Order: M1 → M2 → M3–M7 (any order) → M8 → M9. U1 can start after M1. U
 | U3 | review | M8 | Steps: substitution in both forms (slide 3), augmented matrix, elimination steps with pivot highlight, back substitution. **Global fraction/decimal toggle** (D-007, D-008). | Slide example reads like the slides. The toggle reformats everything without solving again. Note (ui): the number switch (D-025/D-026) was built in U1; at M8 only `text()` in `src/ui/view.js` changes to Frac. |
 | U4 | review | M8 | Hidden "Inverse (Gauss–Jordan)" section (`<details>`). Calls `result.inverse()` only when opened (D-006). | Closed: inverse is never computed. Open: steps are shown and x = A⁻¹y matches. |
 | U5 | review | M8 | Result: equation text (following the toggle), graph from `poly.sample`, month labels in market mode | Slide example graph passes through the 4 points |
-| U6 | blocked | O-001 | Verification display | Blocked on O-001 |
+| U6 | todo | M11 | Verification checklist display (D-029, SPEC §6): its own step on the path and route, Pass/Fail with icon + word, per-point lines in point colours (traceable), a summary next to the answer ("7 of 7 checks passed"), check 8 "not run" + button until the inverse is computed. | Slide example: all pass. A forced failure (dev only, e.g. from a test page or console) shows Fail clearly. |
+| U7 | todo | — | Graph: the curve must pass visibly through every dot. Sample each gap between consecutive x-values separately with `PCF.poly.sample` and join them, so every xᵢ is a sample point. | Slide example, market and a 25-point random set: the line goes through the centre of every dot. |
 
 ## Orchestrator
 
