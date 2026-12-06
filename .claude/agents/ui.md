@@ -33,8 +33,8 @@ something from math, add it to `docs/TASKS.md` → "Requests".
   Never insert user-typed text into `innerHTML`.
 - **Accessible basics**: labels on inputs, buttons that are real `<button>`s, readable
   contrast, and the page still works at narrow widths (matrices scroll sideways).
-- Visual style is undecided (O-006): keep it plain and clean, with all styling in
-  `styles/main.css`, so a restyle later touches one file.
+- Visual style is decided (D-024): follow `docs/DESIGN.md`. All styling lives in
+  `styles/main.css`.
 - File pattern: wrap each script in an IIFE, `'use strict'`, attach to `globalThis.PCF`
   only.
 

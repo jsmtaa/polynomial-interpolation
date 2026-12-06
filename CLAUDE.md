@@ -18,6 +18,7 @@ recorded in `docs/DECISIONS.md`.
 | `docs/ARCHITECTURE.md` | File layout, who owns what, the API contract between math and UI |
 | `docs/DECISIONS.md` | Decided (D-xxx) and open (O-xxx) decisions, plus measurements |
 | `docs/TASKS.md` | Task board: IDs, owners, status, dependencies, acceptance criteria |
+| `docs/DESIGN.md` | Visual design brief for the UI (D-024) |
 | `docs/DATA.md` | Format and provenance rules for the stored market data |
 
 ## Agents

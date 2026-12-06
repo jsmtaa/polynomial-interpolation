@@ -6,6 +6,7 @@
 index.html                 page markup + <script> tags in load order          [ui]
 styles/main.css            all styling                                         [ui]
 vendor/chart.umd.min.js    Chart.js 4.4.1, stored locally (D-017)              [ui]
+vendor/fonts/              .woff2 fonts + licence files (D-024)                [ui]
 src/namespace.js           creates the global PCF object                       [math]
 src/config.js              PCF.config: limits and thresholds                   [math]
 src/math/fraction.js       PCF.Frac: exact rational numbers (BigInt)           [math]
