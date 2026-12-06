@@ -36,7 +36,7 @@ accent colour, and margin notes. It borrows *ideas* (not looks) from math tools:
    thin vertical line like a route map. Each step has **one plain sentence** under its
    title (e.g. "Each point gives one equation."). These are labels, not explanation
    sections (D-016 still holds).
-5. **The graph as the payoff.** Faint graph-paper grid, the curve in ink, the points as
+5. **The graph as the payoff.** The chart's own faint grid, the curve in ink, the points as
    coloured dots (the colour thread), the equation shown large above it with real
    superscripts.
 
@@ -61,8 +61,8 @@ where this brief is silent. This brief wins on concrete choices.
 
 ## Look
 
-- **Background:** warm off-white paper (around `#FBF8F1`). A faint grid only on the graph
-  and matrix panels, never behind body text.
+- **Background:** warm off-white paper (around `#FBF8F1`). A faint grid only on the matrix
+  panels, never behind body text. The graph uses only the chart's own gridlines (one grid).
 - **Ink:** deep navy-black for text. **One accent colour** for actions and the pivot.
   The point palette is separate, chosen to be readable on the paper colour.
 - **Fonts** (all SIL Open Font License, stored in `vendor/fonts/` as `.woff2` with their
