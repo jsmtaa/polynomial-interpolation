@@ -63,9 +63,9 @@
     box.append(list);
   }
 
+  // [A | y] or [A | I]: the bar always sits after the n columns of A.
   function augmentedMatrix(m, rowPoints, extra) {
-    const rows = m.map(r => r.map(text));
-    return matrix(rows, Object.assign({ bar: rows[0].length - 1, rowPoints }, extra));
+    return matrix(m.map(r => r.map(text)), Object.assign({ bar: m.length, rowPoints }, extra));
   }
 
   // Margin note "R2 ← R2 − 3·R1" (1-based row numbers).
@@ -78,48 +78,69 @@
     return note;
   }
 
-  function renderElimination(result) {
-    const steps = result.elimination;
-    const heads = [...result.coeffs.map((_, j) => String.fromCharCode(97 + j)), 'y'];
-
-    // rowPoints[i] = which point's equation currently sits in row i (changes on swaps).
-    let rowPoints = result.substitution.map((_, i) => i);
-    $('matrixForm').replaceChildren(augmentedMatrix(steps[0].matrix, rowPoints, { heads }));
-
-    const panels = [];
+  // Stepper panels for a list of Step objects (Gaussian elimination or Gauss–Jordan).
+  // Panels are built only when shown (see stepper.js). rowPoints[i] = the point whose
+  // equation sits in row i; it changes only on swaps. Returns the final rowPoints too.
+  function stepPanels(steps, rowPoints, gaussJordan) {
+    const shownSteps = [];
     steps.forEach(step => {
-      const panel = el('div', 'step-panel');
       if (step.type === 'swap') {
         const [i, j] = step.rows;
         rowPoints = rowPoints.slice();
         [rowPoints[i], rowPoints[j]] = [rowPoints[j], rowPoints[i]];
-        const notes = { [i]: `R${i + 1} ↔ R${j + 1}`, [j]: `R${i + 1} ↔ R${j + 1}` };
-        panel.append(
-          el('p', 'caption', `The pivot position in R${i + 1} holds 0, so swap R${i + 1} and R${j + 1}.`),
-          augmentedMatrix(step.matrix, rowPoints, { changed: new Set([i, j]), notes })
-        );
+      }
+      // Elimination's starting [A | y] is already shown in path step 3.
+      if (step.matrix && (gaussJordan || step.type !== 'augmented')) shownSteps.push({ step, rowPoints });
+    });
+
+    function build(k) {
+      const { step, rowPoints: rp } = shownSteps[k];
+      let caption = '';
+      const extra = {};
+      if (step.type === 'augmented') {
+        caption = 'Start with [A | I]: A on the left, the identity matrix I on the right.';
+      } else if (step.type === 'swap') {
+        const [i, j] = step.rows;
+        caption = `The pivot position in R${i + 1} holds 0, so swap R${i + 1} and R${j + 1}.`;
+        extra.changed = new Set([i, j]);
+        extra.notes = { [i]: `R${i + 1} ↔ R${j + 1}`, [j]: `R${i + 1} ↔ R${j + 1}` };
+      } else if (step.type === 'scale') {
+        const i = step.row;
+        caption = `Divide R${i + 1} by its pivot so the pivot becomes 1.`;
+        const note = document.createDocumentFragment();
+        note.append(`R${i + 1} ← `, number(text(step.factor)), `·R${i + 1}`);
+        extra.changed = new Set([i]);
+        extra.notes = { [i]: note };
+        extra.pivot = [i, i];
       } else if (step.type === 'eliminate') {
         const [r, c] = step.pivot;
-        const notes = {};
-        step.ops.forEach(op => { notes[op.target] = opNote(op); });
-        panel.append(
-          el('p', 'caption', `Pivot: column ${c + 1} of R${r + 1}. Subtract multiples of R${r + 1} to make every entry below it zero.`),
-          augmentedMatrix(step.matrix, rowPoints, {
-            pivot: step.pivot, changed: new Set(step.ops.map(op => op.target)), notes,
-          })
-        );
+        caption = gaussJordan
+          ? `Pivot in R${r + 1}. Subtract multiples of R${r + 1} to make every other entry in column ${c + 1} zero.`
+          : `Pivot: column ${c + 1} of R${r + 1}. Subtract multiples of R${r + 1} to make every entry below it zero.`;
+        extra.pivot = step.pivot;
+        extra.changed = new Set(step.ops.map(op => op.target));
+        extra.notes = {};
+        step.ops.forEach(op => { extra.notes[op.target] = opNote(op); });
       } else if (step.type === 'triangular') {
-        panel.append(
-          el('p', 'caption', 'Every entry below the diagonal is now zero: the matrix is upper triangular.'),
-          augmentedMatrix(step.matrix, rowPoints, {})
-        );
-      } else {
-        return;   // 'augmented' is shown in step 3, 'back' in step 5
+        caption = 'Every entry below the diagonal is now zero: the matrix is upper triangular.';
+      } else if (step.type === 'identity') {
+        caption = 'The left side is now I, so the right side is A⁻¹.';
       }
-      panels.push(panel);
-    });
-    PCF.ui.stepper($('elimination'), panels);   // always holds at least the 'triangular' step
-    return rowPoints;
+      const panel = el('div', 'step-panel');
+      panel.append(el('p', 'caption', caption), augmentedMatrix(step.matrix, rp, extra));
+      return panel;
+    }
+
+    return { count: shownSteps.length, build, rowPoints };
+  }
+
+  function renderElimination(result) {
+    const heads = [...result.coeffs.map((_, j) => String.fromCharCode(97 + j)), 'y'];
+    const start = result.substitution.map((_, i) => i);
+    $('matrixForm').replaceChildren(augmentedMatrix(result.elimination[0].matrix, start, { heads }));
+    const panels = stepPanels(result.elimination, start, false);
+    PCF.ui.stepper($('elimination'), panels.count, panels.build);   // always holds 'triangular'
+    return panels.rowPoints;
   }
 
   // "c = (1 − 2d) ÷ 4 = 29/20", for each unknown from the last row up.
@@ -159,9 +180,36 @@
 
   function renderEquation(result) {
     const n = result.coeffs.length;
+    $('equation').classList.toggle('long', n > 6);   // smaller type keeps long equations readable
     $('equation').replaceChildren(
       el('var', null, 'y'), ' = ',
       sum(result.coeffs.map(text), j => (n - 1 - j === 0 ? null : xPower(n - 1 - j)))
+    );
+  }
+
+  // Hidden section (D-006): A⁻¹ by Gauss–Jordan, computed only when opened.
+  function renderInverse(result) {
+    const inv = result.inverse();   // memoized by PCF.fit, so redrawing is cheap
+    const panels = stepPanels(inv.steps, result.substitution.map((_, i) => i), true);
+    PCF.ui.stepper($('inverseSteps'), panels.count, panels.build);
+
+    const values = el('ol', 'back-lines');
+    inv.coeffsViaInverse.forEach((c, j) => {
+      const item = el('li', 'math');
+      const value = el('strong');
+      value.append(number(text(c)));
+      item.append(unknown(j), ' = ', value);
+      values.append(item);
+    });
+    const same = inv.coeffsViaInverse.every((c, j) => c.equals(result.coeffs[j]));
+    $('inverseResult').replaceChildren(
+      el('h3', null, 'A⁻¹'),
+      matrix(inv.inverse.map(r => r.map(text)), {}),
+      el('h3', null, 'x = A⁻¹y'),
+      values,
+      el('p', 'caption', same
+        ? 'These are exactly the coefficients found by elimination.'
+        : 'These differ from the coefficients found by elimination.')
     );
   }
 
@@ -171,17 +219,34 @@
     renderSubstitution(shown);
     renderBack(shown, renderElimination(shown));
     renderEquation(shown);
+    if ($('inverse').open) renderInverse(shown);
   }
 
-  // points: [{ x, y }] numbers; curve: sampled [{ x, y }] for the graph.
-  function renderSteps(points, result, curve) {
+  // Computing A⁻¹ can take a second at 25 points, so say so first and let the page paint.
+  $('inverse').addEventListener('toggle', () => {
+    if (!$('inverse').open || !shown || $('inverseSteps').childElementCount) return;
+    $('inverseStatus').textContent = 'Computing the inverse…';
+    setTimeout(() => {
+      renderInverse(shown);
+      $('inverseStatus').textContent = '';
+    }, 30);
+  });
+
+  // points: [{ x, y }] numbers; curve: sampled [{ x, y }] for the graph;
+  // xLabels: optional x → label (market months) for the graph's x-axis.
+  function renderSteps(points, result, curve, xLabels) {
     ['step-equations', 'step-matrix', 'step-elimination', 'step-back', 'step-result', 'topbar']
       .forEach(id => { $(id).hidden = false; });
     document.querySelector('.path').classList.add('solved');
-    delete $('elimination').dataset.count;   // a new solve starts the stepper at step 1
+    // A new solve starts the steppers at step 1 and closes the inverse (it is per result).
+    delete $('elimination').dataset.count;
+    delete $('inverseSteps').dataset.count;
+    $('inverse').open = false;
+    $('inverseSteps').replaceChildren();
+    $('inverseResult').replaceChildren();
     shown = result;
     drawNumbers();
-    PCF.ui.drawGraph($('chart'), points, curve);
+    PCF.ui.drawGraph($('chart'), points, curve, xLabels);
   }
 
   // Number switch: reformat without solving again.

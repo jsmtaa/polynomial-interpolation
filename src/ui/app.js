@@ -1,5 +1,4 @@
-// Step 1 (the point table and input modes) and the Solve button.
-// Until M8 this solves with the temporary src/ui/legacy-math.js.
+// Step 1 (the point table and the three input modes) and the Solve button.
 (function () {
   'use strict';
   const PCF = globalThis.PCF;
@@ -23,8 +22,7 @@
     const xInput = el('input', 'px');
     const yInput = el('input', 'py');
     [xInput, yInput].forEach(input => {
-      input.type = 'text';
-      input.inputMode = 'decimal';
+      input.type = 'text';   // text, not number: fractions like 1/3 are allowed (D-012)
       input.autocomplete = 'off';
     });
     xInput.value = x === undefined ? '' : String(x);
@@ -53,35 +51,61 @@
     });
   }
 
+  // Month labels for the graph's x-axis while the market data is in the table (D-015).
+  let marketLabels = null;
+
+  // points: [{ x, y }] as strings (typed, market) or Frac (random).
   function setPoints(points) {
     $('pointRows').replaceChildren();
     points.forEach(p => addRow(p.x, p.y));
   }
 
-  // Empty or non-numeric text becomes NaN, which validatePoints rejects.
-  function readPoints() {
-    const toNumber = s => (s.trim() === '' ? NaN : Number(s));
+  function readRows() {
     return [...$('pointRows').rows].map(tr => ({
-      x: toNumber(tr.querySelector('.px').value),
-      y: toNumber(tr.querySelector('.py').value),
+      x: tr.querySelector('.px').value,
+      y: tr.querySelector('.py').value,
     }));
   }
 
-  function solve() {
-    const points = readPoints();
-    const error = PCF.legacy.validatePoints(points);
-    showError(error);
-    if (error) return;
+  // "2025-01" → "Jan 2025"
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const monthName = label => `${MONTHS[Number(label.slice(5, 7)) - 1]} ${label.slice(0, 4)}`;
+
+  function solveNow() {
+    const parsed = PCF.validate.parsePoints(readRows());
+    showError(parsed.error);
+    if (parsed.error) return;
     try {
-      const result = PCF.legacy.fitPolynomial(points);
+      const result = PCF.fit.fitPolynomial(parsed.points);
+      // Floats only for the graph (D-003, D-010). The curve covers the points' x-range
+      // only: no forecasting outside the data (SPEC, out of scope).
+      const points = parsed.points.map(p => ({ x: p.x.toNumber(), y: p.y.toNumber() }));
       const xs = points.map(p => p.x);
       const lo = Math.min(...xs);
       const hi = Math.max(...xs);
-      const pad = (hi - lo || 2) * 0.1;   // a little room left and right of the points
-      PCF.ui.renderSteps(points, result, PCF.legacy.sample(result.coeffs, lo - pad, hi + pad, 300));
+      const curve = lo === hi ? points : PCF.poly.sample(result.coeffs, lo, hi, 400);
+      PCF.ui.renderSteps(points, result, curve, marketLabels);
+
+      const warn = result.degree >= PCF.config.WARN_DEGREE;
+      $('degreeWarning').hidden = !warn;
+      $('degreeWarning').textContent = warn
+        ? `Degree ${result.degree}: at this degree the curve may swing strongly between the points.`
+        : '';
     } catch (e) {
       showError(e.message);
     }
+  }
+
+  // Solving 25 points takes about a second, so show that it is working and let the page
+  // paint before the work starts.
+  function solve() {
+    $('solveBtn').disabled = true;
+    $('solveBtn').textContent = 'Solving…';
+    setTimeout(() => {
+      solveNow();
+      $('solveBtn').disabled = false;
+      $('solveBtn').textContent = 'Solve';
+    }, 30);
   }
 
   document.querySelectorAll('input[name=mode]').forEach(radio => {
@@ -90,18 +114,53 @@
       $('marketControls').hidden = radio.value !== 'market';
     });
   });
-  $('randomCount').max = MAX_POINTS;
+
+  // Random settings are limited by config (D-028); the inputs show the allowed range.
+  const LIMITS = PCF.config.RANDOM_LIMITS;
+  $('randomCount').max = LIMITS.maxN;
+  ['randomMinX', 'randomMaxX'].forEach(id => { $(id).min = LIMITS.minX; $(id).max = LIMITS.maxX; });
+  ['randomMinY', 'randomMaxY'].forEach(id => { $(id).min = LIMITS.minY; $(id).max = LIMITS.maxY; });
+  $('randomDecimals').max = LIMITS.maxDecimals;
+
   $('addRowBtn').addEventListener('click', () => addRow());
   $('solveBtn').addEventListener('click', solve);
+  // Any edit means the table is no longer the market data.
+  $('pointRows').addEventListener('input', () => { marketLabels = null; });
+
   $('generateBtn').addEventListener('click', () => {
-    const n = Number($('randomCount').value);
-    if (!(Number.isInteger(n) && n >= 1 && n <= MAX_POINTS)) {
-      showError(`Pick between 1 and ${MAX_POINTS} points.`);
-      return;
+    const value = id => Number($(id).value);
+    try {
+      const points = PCF.random.randomPoints({
+        n: value('randomCount'),
+        minX: value('randomMinX'), maxX: value('randomMaxX'),
+        minY: value('randomMinY'), maxY: value('randomMaxY'),
+        decimals: value('randomDecimals'),
+      });
+      marketLabels = null;
+      setPoints(points.map(p => ({ x: p.x.toString(), y: p.y.toDecimal(20) })));
+      solve();
+    } catch (e) {
+      showError(e.message);
     }
-    showError('');
-    setPoints(PCF.legacy.randomPoints(n));
   });
+
+  $('loadMarketBtn').addEventListener('click', () => {
+    const data = PCF.data.market;
+    const info = $('marketInfo');
+    info.replaceChildren(
+      el('strong', null, data.title + (data.isSample ? ' (sample data)' : '')),
+      el('br'),
+      `${data.points.length} months, ${data.points[0].label} to ${data.points[data.points.length - 1].label}; ` +
+        `x = month number, y in ${data.unit}. Source: `
+    );
+    const link = el('a', null, data.source);
+    link.href = data.sourceUrl;
+    info.append(link, '.');
+    setPoints(data.points);
+    marketLabels = new Map(data.points.map(p => [Number(p.x), monthName(p.label)]));
+    solve();
+  });
+
   // Number switch (D-025, D-026): reformats every number without solving again.
   const switchButtons = document.querySelectorAll('.number-switch button');
   switchButtons.forEach(button => {
@@ -111,13 +170,8 @@
       PCF.ui.redrawNumbers();
     });
   });
-  $('loadMarketBtn').addEventListener('click', () => {
-    const data = PCF.legacy.marketSample;
-    $('marketInfo').textContent = data.label;
-    setPoints(data.points);
-  });
 
   // Start with the slide example so the whole path is visible right away.
-  setPoints([{ x: -1, y: 0 }, { x: 0, y: 2 }, { x: 4, y: 1 }, { x: 2, y: 3 }]);
-  solve();
+  setPoints([{ x: '-1', y: '0' }, { x: '0', y: '2' }, { x: '4', y: '1' }, { x: '2', y: '3' }]);
+  solveNow();
 })();

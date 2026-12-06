@@ -15,18 +15,11 @@
     return node;
   }
 
-  // One place that turns a value into display text, following the number switch:
-  // decimals by default (D-025, format per D-008) or fractions, which number() draws stacked.
-  // Until M8 the values are floats from legacy-math.js; at M8 this becomes
-  // Frac.toDecimal() / Frac.toString().
+  // One place that turns a Frac into display text, following the number switch:
+  // decimals by default (D-025, D-008, computed exactly by Frac) or fractions,
+  // which number() draws stacked.
   function text(v) {
-    // shortcut: treats float noise below 1e-12 as 0; goes away with exact Frac at M8.
-    if (Math.abs(v) < 1e-12) return '0';
-    if (PCF.ui.numberMode === 'fraction') return PCF.legacy.toFractionText(v).replace(/^-/, '−');
-    const a = Math.abs(v);
-    const s = a < 1e-4 || a >= 1e6
-      ? v.toExponential(5).replace(/\.?0+e/, 'e').replace('e+', 'e')   // 1.23457e-5
-      : String(Number(v.toPrecision(6)));                              // trims trailing zeros
+    const s = PCF.ui.numberMode === 'fraction' ? v.toString() : v.toDecimal();
     return s.replace(/^-/, '−');   // typographic minus for the sign only
   }
 
@@ -85,7 +78,7 @@
 
   // Bracketed matrix (D-024). opts:
   //   bar        column index where the augmented bar goes (e.g. n for [A | y])
-  //   rowPoints  point index behind each row, for the row tag colours
+  //   rowPoints  point index behind each row, for the row tags (omit for no tags)
   //   heads      optional column headings shown above the brackets
   //   pivot      [r, c] cell to circle
   //   changed    Set of row indexes to highlight
@@ -123,9 +116,11 @@
     rows.forEach((values, i) => {
       const r = top + i;
       const row = addRow();
-      row.dataset.point = opts.rowPoints[i];   // for hover tracing; follows the point through swaps
+      if (opts.rowPoints) {
+        row.dataset.point = opts.rowPoints[i];   // for hover tracing; follows the point through swaps
+        place(row, tag('R', opts.rowPoints[i], i), r, 1, 'rowheader');
+      }
       const changed = opts.changed && opts.changed.has(i);
-      place(row, tag('R', opts.rowPoints[i], i), r, 1, 'rowheader');
       values.forEach((v, j) => {
         const cell = el('span', 'cell' + (j === opts.bar ? ' aug' : '') + (changed ? ' changed' : ''));
         const num = number(v);

@@ -5,9 +5,12 @@
   const PCF = globalThis.PCF;
   const { el } = PCF.ui;
 
-  function stepper(container, panels) {
+  // count: number of steps; build(i) returns the panel for step i. Only the panels on
+  // screen are built: at 25 points one snapshot is 650 numbers, so building all of them
+  // up front would freeze the page.
+  function stepper(container, count, build) {
     // Redrawing the same steps (number switch) keeps the position, stored on the container.
-    const same = Number(container.dataset.count) === panels.length;
+    const same = Number(container.dataset.count) === count;
     let index = same ? Number(container.dataset.index) : 0;
     let showAll = same && container.dataset.showAll === 'true';
 
@@ -21,16 +24,16 @@
     const bar = el('div', 'stepper-controls');
     bar.append(prev, counter, next, all);
     const body = el('div', 'stepper-panels');
-    panels.forEach(p => body.append(p));
     container.replaceChildren(bar, body);
 
     function update() {
-      panels.forEach((p, i) => { p.hidden = !showAll && i !== index; });
+      const shown = showAll ? [...Array(count).keys()] : [index];
+      body.replaceChildren(...shown.map(build));
       prev.disabled = showAll || index === 0;
-      next.disabled = showAll || index === panels.length - 1;
-      counter.textContent = showAll ? `All ${panels.length} steps` : `Step ${index + 1} of ${panels.length}`;
+      next.disabled = showAll || index === count - 1;
+      counter.textContent = showAll ? `All ${count} steps` : `Step ${index + 1} of ${count}`;
       all.setAttribute('aria-pressed', String(showAll));
-      Object.assign(container.dataset, { count: panels.length, index, showAll });
+      Object.assign(container.dataset, { count, index, showAll });
     }
 
     // A disabled button drops keyboard focus, so hand it to the other arrow at the ends.

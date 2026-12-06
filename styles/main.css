@@ -384,6 +384,8 @@ sup { font-size: 0.7em; line-height: 0; vertical-align: 0.6em; }
   overflow-y: hidden;
 }
 
+.equation.long { font-size: 1.1rem; }
+
 .graph-panel {
   position: relative;
   background: var(--panel);   /* no CSS grid here: Chart.js draws the grid to match its ticks */
@@ -393,6 +395,50 @@ sup { font-size: 0.7em; line-height: 0; vertical-align: 0.6em; }
   height: 24rem;
   padding: 0.75rem;
 }
+
+/* ---------- Input modes: random settings, market info, degree warning ---------- */
+.random-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.6rem 1rem;
+  margin: 0.75rem 0;
+}
+.random-controls label { display: flex; flex-direction: column; font-size: 0.9rem; font-weight: 700; }
+.random-controls input { margin-top: 0.2rem; }
+#marketInfo { margin: 0.4rem 0 0; max-width: 42rem; }
+a { color: var(--accent); }
+
+/* Never blocks (D-014): a note with a bar, not an error. */
+.warning {
+  margin: 0 0 1rem;
+  padding: 0.5rem 0.8rem;
+  border-left: 4px solid var(--muted);
+  background: var(--highlight);
+  max-width: 42rem;
+}
+
+/* ---------- Hidden inverse section (D-006) ---------- */
+.inverse {
+  margin-top: 2rem;
+  border-top: 1px solid var(--rule);
+  padding-top: 1rem;
+}
+.inverse summary {
+  cursor: pointer;
+  font-family: var(--font-head);
+  font-weight: 600;
+  font-size: 1.2rem;
+  min-height: 2.75rem;   /* comfortable target */
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.inverse summary::before { content: "▸"; font-family: var(--font-body); }
+.inverse[open] summary::before { content: "▾"; }
+.inverse summary::-webkit-details-marker { display: none; }
+.inverse summary { list-style: none; }
+h3 { font-family: var(--font-math); font-weight: 600; font-size: 1rem; margin: 1.5rem 0 0.25rem; }
 
 /* ---------- Sticky bar: progress route and number switch (D-026) ---------- */
 .topbar {

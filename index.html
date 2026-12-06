@@ -47,14 +47,18 @@
         <label><input type="radio" name="mode" value="market"> Market data</label>
       </fieldset>
 
-      <div id="randomControls" class="controls" hidden>
-        <label for="randomCount">How many points</label>
-        <input type="number" id="randomCount" min="1" value="4">
-        <button type="button" id="generateBtn">Generate</button>
+      <div id="randomControls" class="random-controls" hidden>
+        <label>How many points <input type="number" id="randomCount" min="1" value="6"></label>
+        <label>x from <input type="number" id="randomMinX" value="-10"></label>
+        <label>x to <input type="number" id="randomMaxX" value="10"></label>
+        <label>y from <input type="number" id="randomMinY" value="-10"></label>
+        <label>y to <input type="number" id="randomMaxY" value="10"></label>
+        <label>Decimals in y <input type="number" id="randomDecimals" min="0" value="1"></label>
+        <button type="button" id="generateBtn">Generate and solve</button>
       </div>
       <div id="marketControls" class="controls" hidden>
-        <button type="button" id="loadMarketBtn">Load market data</button>
-        <span id="marketInfo" class="muted"></span>
+        <button type="button" id="loadMarketBtn">Load and solve</button>
+        <p id="marketInfo" class="muted"></p>
       </div>
 
       <table class="points">
@@ -72,6 +76,7 @@
       <h2>Polynomial &amp; graph</h2>
       <p class="lede">The unknowns are the coefficients of the polynomial.</p>
       <p id="equation" class="equation"></p>
+      <p id="degreeWarning" class="warning" hidden></p>
       <div class="graph-panel">
         <canvas id="chart" role="img" aria-label="Graph of the polynomial through the input points"></canvas>
       </div>
@@ -99,6 +104,13 @@
       <h2>Back substitution</h2>
       <p class="lede">Solve from the last row up, one unknown at a time.</p>
       <div id="backSubstitution"></div>
+      <details id="inverse" class="inverse">
+        <summary>Inverse (Gauss–Jordan)</summary>
+        <p class="lede">The same answer another way: turn [A | I] into [I | A⁻¹], then x = A⁻¹y.</p>
+        <p id="inverseStatus" class="muted" role="status"></p>
+        <div id="inverseSteps"></div>
+        <div id="inverseResult"></div>
+      </details>
     </li>
 
   </ol>
@@ -115,7 +127,6 @@
 <script src="src/math/random.js"></script>
 <script src="src/math/fit.js"></script>
 <script src="data/market.js"></script>
-<script src="src/ui/legacy-math.js"></script>
 <script src="src/ui/view.js"></script>
 <script src="src/ui/stepper.js"></script>
 <script src="src/ui/graph.js"></script>

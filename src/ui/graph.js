@@ -29,8 +29,9 @@
     },
   };
 
-  // points: [{ x, y }] as numbers; curve: [{ x, y }] sampled numbers.
-  function drawGraph(canvas, points, curve) {
+  // points: [{ x, y }] as numbers; curve: [{ x, y }] sampled numbers;
+  // xLabels: optional Map x → label (month names in market mode, D-015).
+  function drawGraph(canvas, points, curve, xLabels) {
     const ink = cssVar('--ink');
     const grid = cssVar('--grid');
     traced = null;
@@ -62,10 +63,36 @@
           const dot = active.find(a => a.datasetIndex === 1);
           PCF.ui.trace(dot ? dot.index : null);
         },
-        scales: { x: axis('x'), y: axis('y') },
+        scales: {
+          x: fitAxis(xLabels ? monthAxis(axis('month'), xLabels) : axis('x'), points.map(p => p.x), 0.05),
+          y: fitAxis(axis('y'), points.map(p => p.y), 0.5),
+        },
       },
       plugins: [pointLabels],
     });
+  }
+
+  // Both axes follow the points, padded by a share of their spread. The y-axis does not
+  // follow the curve: at high degree the curve can swing thousands of times higher between
+  // points (D-014), which would squash the points into a flat line. The curve then leaves
+  // the chart, which shows the swinging honestly. The x padding keeps edge dots and labels
+  // inside the chart (the curve itself is drawn only between the points: no forecasting).
+  function fitAxis(base, values, share) {
+    const lo = Math.min(...values);
+    const hi = Math.max(...values);
+    const pad = (hi - lo) * share || 1;
+    base.min = lo - pad;
+    base.max = hi + pad;
+    base.ticks.includeBounds = false;   // no odd tick labels like -1.3 at the padded ends
+    return base;
+  }
+
+  // Market mode: ticks at whole months, labelled "Jan 2025"; other ticks stay empty.
+  function monthAxis(base, xLabels) {
+    base.ticks.stepSize = 1;
+    base.ticks.autoSkip = true;
+    base.ticks.callback = value => xLabels.get(value) || '';
+    return base;
   }
 
   // Pi stays bright and larger, the other dots fade.
