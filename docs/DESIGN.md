@@ -40,6 +40,25 @@ accent colour, and margin notes. It borrows *ideas* (not looks) from math tools:
    coloured dots (the colour thread), the equation shown large above it with real
    superscripts.
 
+## Round 2 additions (D-026, chosen by the user 2026-12-06)
+
+6. **Hover to trace a point.** Hovering or focusing anything that belongs to Pᵢ (its
+   table row, equation, matrix row tag/row, back-substitution line where it applies,
+   graph dot) highlights Pᵢ everywhere and fades the others. Works with keyboard focus
+   too, not only the mouse.
+7. **Answer first.** On wide screens, points (step 1) and the graph with the equation sit
+   side by side at the top; the working (steps 2–5) follows below. On narrow screens it
+   stacks: points, answer, working.
+8. **Logo mark.** A small inline SVG next to the title: a curve through 3 dots in point
+   colours. Decorative, so `aria-hidden`.
+9. **Progress route.** A small sticky route (1 · 2 · 3 · 4 · 5 · 6) showing the step in
+   view; each number is a link to that step.
+10. **Number switch.** A two-part button `0.025 | 1/40` that switches all numbers between
+    decimals (default, D-025) and stacked fractions (D-007 toggle, task U3).
+
+Every new element follows the typeui fundamentals in `.claude/skills/typeui-fundamentals/`
+where this brief is silent. This brief wins on concrete choices.
+
 ## Look
 
 - **Background:** warm off-white paper (around `#FBF8F1`). A faint grid only on the graph
