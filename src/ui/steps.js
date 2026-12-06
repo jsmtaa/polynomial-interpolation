@@ -220,6 +220,21 @@
     renderBack(shown, renderElimination(shown));
     renderEquation(shown);
     if ($('inverse').open) renderInverse(shown);
+    drawChecks();
+  }
+
+  // Check 8 uses the inverse only if it has already been computed (D-006).
+  function drawChecks() {
+    $('step-check').hidden = false;
+    const computed = $('inverseSteps').childElementCount > 0;
+    PCF.ui.renderChecks(shown, computed ? shown.inverse().checks : null, runInverseCheck);
+  }
+
+  // The "Run the inverse check" button: opening the section computes the inverse.
+  let focusCheckAfter = false;
+  function runInverseCheck() {
+    focusCheckAfter = true;
+    $('inverse').open = true;
   }
 
   // Computing A⁻¹ can take a second at 25 points, so say so first and let the page paint.
@@ -229,6 +244,9 @@
     setTimeout(() => {
       renderInverse(shown);
       $('inverseStatus').textContent = '';
+      drawChecks();
+      if (focusCheckAfter) $('check-inverse').focus();   // the button is gone; keep focus nearby
+      focusCheckAfter = false;
     }, 30);
   });
 

@@ -27,6 +27,7 @@
         <li><a href="#step-elimination">4<span class="sr-only"> Elimination</span></a></li>
         <li><a href="#step-back">5<span class="sr-only"> Back substitution</span></a></li>
         <li><a href="#step-result">6<span class="sr-only"> Polynomial and graph</span></a></li>
+        <li><a href="#step-check">7<span class="sr-only"> Check</span></a></li>
       </ol>
     </nav>
     <div class="number-switch" role="group" aria-label="Show numbers as">
@@ -76,6 +77,7 @@
       <h2>Polynomial &amp; graph</h2>
       <p class="lede">The unknowns are the coefficients of the polynomial.</p>
       <p id="equation" class="equation"></p>
+      <p id="checkSummary" class="check-summary"></p>
       <p id="degreeWarning" class="warning" hidden></p>
       <div class="graph-panel">
         <canvas id="chart" role="img" aria-label="Graph of the polynomial through the input points"></canvas>
@@ -113,6 +115,12 @@
       </details>
     </li>
 
+    <li class="path-step" id="step-check" data-step="7" hidden>
+      <h2>Check</h2>
+      <p class="lede">Every claim is checked exactly, with fractions, so a pass is exact, not "close enough".</p>
+      <ol id="checks" class="checks"></ol>
+    </li>
+
   </ol>
 </main>
 
@@ -125,11 +133,13 @@
 <script src="src/math/polynomial.js"></script>
 <script src="src/math/validate.js"></script>
 <script src="src/math/random.js"></script>
+<script src="src/math/verify.js"></script>
 <script src="src/math/fit.js"></script>
 <script src="data/market.js"></script>
 <script src="src/ui/view.js"></script>
 <script src="src/ui/stepper.js"></script>
 <script src="src/ui/graph.js"></script>
+<script src="src/ui/checks.js"></script>
 <script src="src/ui/steps.js"></script>
 <script src="src/ui/trace.js"></script>
 <script src="src/ui/app.js"></script>

@@ -80,10 +80,14 @@
       // Floats only for the graph (D-003, D-010). The curve covers the points' x-range
       // only: no forecasting outside the data (SPEC, out of scope).
       const points = parsed.points.map(p => ({ x: p.x.toNumber(), y: p.y.toNumber() }));
-      const xs = points.map(p => p.x);
-      const lo = Math.min(...xs);
-      const hi = Math.max(...xs);
-      const curve = lo === hi ? points : PCF.poly.sample(result.coeffs, lo, hi, 400);
+      // Sample each gap between neighbouring x-values on its own, so every input x is
+      // itself a sample and the line passes through the centre of every dot (U7).
+      const xs = points.map(p => p.x).sort((a, b) => a - b);
+      const curve = xs.length === 1 ? points : [];
+      for (let i = 1; i < xs.length; i++) {
+        const gap = PCF.poly.sample(result.coeffs, xs[i - 1], xs[i], 40);
+        curve.push(...(i === 1 ? gap : gap.slice(1)));   // neighbours share their end point
+      }
       PCF.ui.renderSteps(points, result, curve, marketLabels);
 
       const warn = result.degree >= PCF.config.WARN_DEGREE;

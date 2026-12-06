@@ -27,12 +27,12 @@ Order: M1 → M2 → M3–M7 (any order) → M8 → M9. U1 can start after M1. U
 | ID | Status | Depends | Task | Done when |
 |---|---|---|---|---|
 | U1 | done | M1 | Apply the design in `docs/DESIGN.md` (D-024): fonts into `vendor/fonts/`, design system and page shell (the numbered path, matrix/fraction/stepper styles). Split the old `index.html`: markup in `index.html`, CSS in `styles/main.css`, Chart.js 4.4.1 into `vendor/`, script tags in the ARCHITECTURE order, UI code in `src/ui/`. The old inline math is removed once M8 exists. Until then it can stay in a temporary `src/ui/legacy-math.js`. | Page works by double-click with no network and no console errors. Note (ui): done in headless Edge; still solves with temporary `src/ui/legacy-math.js` (floats) until M8. Round 2 (D-026) items 6–10 built. |
-| U2 | review | M8 | Input: manual table taking text (fractions allowed) → `validate.parsePoints`. Random controls (n, ranges within `config.RANDOM_LIMITS`). Market mode from `PCF.data.market` (label sample data). Degree warning (D-014). | Each mode fills the table and solves. Errors show inline. |
-| U3 | review | M8 | Steps: substitution in both forms (slide 3), augmented matrix, elimination steps with pivot highlight, back substitution. **Global fraction/decimal toggle** (D-007, D-008). | Slide example reads like the slides. The toggle reformats everything without solving again. Note (ui): the number switch (D-025/D-026) was built in U1; at M8 only `text()` in `src/ui/view.js` changes to Frac. |
-| U4 | review | M8 | Hidden "Inverse (Gauss–Jordan)" section (`<details>`). Calls `result.inverse()` only when opened (D-006). | Closed: inverse is never computed. Open: steps are shown and x = A⁻¹y matches. |
-| U5 | review | M8 | Result: equation text (following the toggle), graph from `poly.sample`, month labels in market mode | Slide example graph passes through the 4 points |
-| U6 | in progress | M11 | Verification checklist display (D-029, SPEC §6): its own step on the path and route, Pass/Fail with icon + word, per-point lines in point colours (traceable), a summary next to the answer ("7 of 7 checks passed"), check 8 "not run" + button until the inverse is computed. | Slide example: all pass. A forced failure (dev only, e.g. from a test page or console) shows Fail clearly. |
-| U7 | review | — | Graph: the curve must pass visibly through every dot. Sample each gap between consecutive x-values separately with `PCF.poly.sample` and join them, so every xᵢ is a sample point. | Slide example, market and a 25-point random set: the line goes through the centre of every dot. |
+| U2 | done | M8 | Input: manual table taking text (fractions allowed) → `validate.parsePoints`. Random controls (n, ranges within `config.RANDOM_LIMITS`). Market mode from `PCF.data.market` (label sample data). Degree warning (D-014). | Each mode fills the table and solves. Errors show inline. |
+| U3 | done | M8 | Steps: substitution in both forms (slide 3), augmented matrix, elimination steps with pivot highlight, back substitution. **Global fraction/decimal toggle** (D-007, D-008). | Slide example reads like the slides. The toggle reformats everything without solving again. Note (ui): the number switch (D-025/D-026) was built in U1; at M8 only `text()` in `src/ui/view.js` changes to Frac. |
+| U4 | done | M8 | Hidden "Inverse (Gauss–Jordan)" section (`<details>`). Calls `result.inverse()` only when opened (D-006). | Closed: inverse is never computed. Open: steps are shown and x = A⁻¹y matches. |
+| U5 | done | M8 | Result: equation text (following the toggle), graph from `poly.sample`, month labels in market mode | Slide example graph passes through the 4 points |
+| U6 | done | M11 | Verification checklist display (D-029, SPEC §6): its own step on the path and route, Pass/Fail with icon + word, per-point lines in point colours (traceable), a summary next to the answer ("7 of 7 checks passed"), check 8 "not run" + button until the inverse is computed. | Slide example: all pass. A forced failure (dev only, e.g. from a test page or console) shows Fail clearly. |
+| U7 | done | — | Graph: the curve must pass visibly through every dot. Sample each gap between consecutive x-values separately with `PCF.poly.sample` and join them, so every xᵢ is a sample point. | Slide example, market and a 25-point random set: the line goes through the centre of every dot. |
 
 ## Orchestrator
 
@@ -40,7 +40,7 @@ Order: M1 → M2 → M3–M7 (any order) → M8 → M9. U1 can start after M1. U
 |---|---|---|
 | X1 | blocked | `git init` and first commit. Blocked: git is not installed on this machine. |
 | X2 | todo | Review and integrate each `review` task, then commit |
-| X3 | todo | Remove the old single-file code once U1–U5 are done |
+| X3 | done | Remove the old single-file code once U1–U5 are done |
 | X4 | blocked | Online hosting (O-007) |
 
 ## Requests

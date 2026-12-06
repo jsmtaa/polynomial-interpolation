@@ -440,6 +440,23 @@ a { color: var(--accent); }
 .inverse summary { list-style: none; }
 h3 { font-family: var(--font-math); font-weight: 600; font-size: 1rem; margin: 1.5rem 0 0.25rem; }
 
+/* ---------- Step 7: verification checklist (D-029) ---------- */
+.checks { margin: 0; padding-left: 1.5rem; }
+.check { padding: 0.55rem 0; border-bottom: 1px dashed var(--rule); }
+.check-text { margin-left: 0.5rem; }
+.check button { margin: 0.4rem 0 0 0.5rem; }
+.check-items { list-style: none; margin: 0.4rem 0 0; padding: 0; }
+.check-items li { padding: 0.2rem 0; }
+.check-items .mark { margin-left: 0.4rem; font-family: var(--font-body); }
+.check-detail { margin: 0.3rem 0 0; }
+
+/* Pass / Fail / Not run: icon and word, never colour alone. */
+.mark { font-weight: 700; white-space: nowrap; }
+.mark-icon { display: inline-block; width: 1.2em; text-align: center; }
+.mark.fail { color: var(--error); }
+.mark.not-run { color: var(--muted); }
+.check-summary { margin: 0 0 1rem; }
+
 /* ---------- Sticky bar: progress route and number switch (D-026) ---------- */
 .topbar {
   position: sticky;
