@@ -19,7 +19,7 @@ Order: M1 → M2 → M3–M7 (any order) → M8 → M9. U1 can start after M1. U
 | M7 | todo | M2 | `PCF.random.randomPoints`, Fisher–Yates (D-011) | Distinct x, within range, correct decimals. Throws on impossible settings. A comment explains why Fisher–Yates is unbiased. |
 | M8 | todo | M3–M7 | `PCF.fit.fitPolynomial` (leave out `verification`: O-001) | Slide example end to end. `inverse()` is lazy (not computed until called). |
 | M9 | todo | M8 | **Benchmark** for O-002: time `fitPolynomial` and `inverse()` for n = 5…60 with realistic inputs (manual-style decimals, random-mode ranges, market-scale values like 58.1234). Put the script in `tools/`. | A table of n vs time and fraction size, plus a **proposal** for MAX_POINTS, WARN_DEGREE, and RANDOM_LIMITS, reported to the orchestrator. Rendering cost gets checked with ui later. |
-| M10 | blocked | M8, user data | `tools/` script: raw file → `data/market.js` per `docs/DATA.md`; fill in the Preparation log | Blocked: waiting for the raw download, O-003, O-004 |
+| M10 | blocked | M8, user data | `tools/` script: raw HTML (D-022) → `data/market.js` per `docs/DATA.md`, range per D-023 given as a setting (O-005 is open). Fill in the Preparation log. | `data/market.js` has 23 points, 2025-01 (x = 1) to 2026-11 (x = 23), y exactly as printed in the raw file. A test checks a few values against the raw file. Blocked: waiting for M8. Raw file saved 2026-12-06. |
 
 ## UI agent
 

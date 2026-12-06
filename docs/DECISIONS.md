@@ -29,6 +29,8 @@ To change a decision: mark the old one `superseded by D-yyy` and add the new one
 | D-019 | Tests use **Node's built-in test runner**, with the slide example as a required test. | No dependencies, and it proves the program reproduces the professor's own example. |
 | D-020 | The project uses **git**. The orchestrator commits. | History to fall back on, and evidence of iteration. |
 | D-021 | The program interpolates **the raw points it is given**. Summarizing, splitting, or windowing data is the user's responsibility. For the market dataset, the project author is the user and documents the preparation in `docs/DATA.md`. | Summarizing requires knowing what the data means. The program would have to guess. |
+| D-022 | Market dataset (was O-003): **BSP Table 12, Philippine Peso per US Dollar, monthly average** (PHP per USD, 4 decimals). Raw file: the Table 12 web page (`https://www.bsp.gov.ph/statistics/external/tab12_pus_data.aspx`) saved by the user as HTML. We use BSP's published monthly averages and do no averaging of our own. | Official central-bank source. BSP already publishes monthly averages (D-015), so there are no preparation choices to defend. The HTML page is the exact table the data was read from (checked value by value on 2026-12-06) and can be parsed in plain Node.js. |
+| D-023 | Market range (was O-004): **2025-01 to 2026-11, 23 points**, x = 1..23 (D-015). | Recent and continuous, with no hand-picked months to justify. Degree 22 shows the swinging between points (D-014) while staying readable. |
 
 ## Open
 
@@ -36,9 +38,7 @@ To change a decision: mark the old one `superseded by D-yyy` and add the new one
 |---|---|---|
 | O-001 | **Verification.** The user answered "skip both" to the question about the residual check and the Lagrange cross-check. That conflicts with the original requirement that the output "verifies the answer". | Waiting for clarification. Don't build verification until this is resolved. |
 | O-002 | **Point limit and warning threshold.** The user wants the highest limit that doesn't break. | Set from the benchmark (task M9): speed of exact solving and of rendering. |
-| O-003 | **Final dataset.** The BSP peso–dollar rate is tentative. | |
-| O-004 | **Market range.** About 23 months (2025 onward), or chosen months around significant turning points? | Choosing points is data curation. It must be documented in `docs/DATA.md`. |
-| O-005 | **Market sub-range:** can the user pick which months to fit? | Undecided. |
+| O-005 | **Market sub-range:** can the user pick which months to fit? | Undecided (user left it open on 2026-12-06). Until decided, `data/market.js` holds only the D-023 range. The converter takes the range as a setting, so including more months later is a re-run, not a rewrite. |
 | O-006 | **Visual style.** | Deferred by the user. |
 | O-007 | **Hosting** for classmates (e.g. GitHub Pages). | Static site, so any static host works. |
 | O-008 | **Deadline.** | Not given yet. |

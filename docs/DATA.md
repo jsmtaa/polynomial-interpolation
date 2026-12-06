@@ -1,7 +1,8 @@
 # Market data
 
-Status: **waiting for the user to download data.** Dataset is tentative (O-003), and so
-is the range (O-004).
+Status: **raw file saved** (2026-12-06, from the file timestamp), waiting for M10. Dataset decided (D-022): BSP Table 12,
+monthly averages. Range decided (D-023): 2025-01 to 2026-11, 23 points. Raw file:
+`data/raw/bsp-php-usd-2022-01-to-2026-11.html` (the Table 12 page saved as "Webpage, HTML only").
 
 ## Provenance rules
 
@@ -23,11 +24,11 @@ is the range (O-004).
   PCF.data.market = {
     title: 'Philippine peso per US dollar, monthly average',
     unit: 'PHP per USD',
-    source: 'Bangko Sentral ng Pilipinas, reference exchange rate',
-    sourceUrl: '<exact page the file came from>',
+    source: 'Bangko Sentral ng Pilipinas, Table 12: Philippine Peso per US Dollar Exchange Rate',
+    sourceUrl: 'https://www.bsp.gov.ph/statistics/external/tab12_pus_data.aspx',
     downloaded: 'YYYY-MM-DD',
     rawFile: 'data/raw/<file name>',
-    method: 'Monthly average of daily reference rates, rounded to 4 decimal places',
+    method: 'Monthly averages as published by BSP (4 decimal places); no averaging or rounding by us',
     isSample: false,            // true only for placeholder data
     points: [
       // x and y are strings so they parse exactly with PCF.Frac.parse
