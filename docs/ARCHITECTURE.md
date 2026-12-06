@@ -162,6 +162,8 @@ fitPolynomial(points: [{ x: Frac, y: Frac }]) → {
 
 `PCF.verify.run(points, result) → Check[]` computes checks 1–7 from the points and a
 result. It is separate so tests can pass a tampered result and see a check **fail**.
+`PCF.verify.runInverse(points, result, inv) → Check[]` computes check 8 the same way
+(`inv` is the `{ inverse }` from Gauss–Jordan); `inverse()` calls it.
 
 ```
 Check = { id: 'inputs' | 'distinct-x' | 'vandermonde' | 'pivots' | 'residual'
@@ -170,6 +172,8 @@ Check = { id: 'inputs' | 'distinct-x' | 'vandermonde' | 'pivots' | 'residual'
           items?: [{ index: i, pass: boolean, got: Frac, expected: Frac }] }
           items: per-row / per-point detail where it applies (vandermonde, residual,
           through-points); index is 0-based
+          vandermonde items: got/expected are the first entry of that row that differs,
+          or the row's first entry when the row matches
 ```
 
 Checks carry data, not text: the UI writes the sentences (as with Step).

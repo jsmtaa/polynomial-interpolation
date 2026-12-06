@@ -1,5 +1,5 @@
 // PCF.fit: the whole pipeline the UI calls, in the order of the slides:
-// substitution → matrix form → Gaussian elimination → (on request) the inverse.
+// substitution → matrix form → Gaussian elimination → verification → (on request) the inverse.
 (function () {
   'use strict';
   const PCF = globalThis.PCF;
@@ -19,17 +19,20 @@
         // x = A⁻¹y: each coefficient is one row of A⁻¹ times y.
         const coeffsViaInverse = Ainv.map((row) => row.reduce((sum, v, k) => sum.add(v.mul(y[k])), Frac.of(0)));
         inverseResult = { inverse: Ainv, steps: invSteps, coeffsViaInverse };
+        inverseResult.checks = PCF.verify.runInverse(points, result, inverseResult);
       }
       return inverseResult;
     }
 
-    return {
+    const result = {
       degree: points.length - 1,
       coeffs,
       substitution: points.map((p, i) => ({ x: p.x, y: p.y, row: A[i] })),
       elimination: steps,
       inverse,
     };
+    result.verification = PCF.verify.run(points, result);
+    return result;
   }
 
   PCF.fit = { fitPolynomial };
