@@ -38,7 +38,7 @@ Order: M1 → M2 → M3–M7 (any order) → M8 → M9. U1 can start after M1. U
 
 | ID | Status | Task |
 |---|---|---|
-| X1 | blocked | `git init` and first commit. Blocked: git is not installed on this machine. |
+| X1 | done | `git init` and first commit. |
 | X2 | todo | Review and integrate each `review` task, then commit |
 | X3 | done | Remove the old single-file code once U1–U5 are done |
 | X4 | blocked | Online hosting (O-007) |
