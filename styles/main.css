@@ -230,7 +230,9 @@ input[type="radio"] { accent-color: var(--accent); }
 .math, .equation, .matrix, .stepper-count { font-family: var(--font-math); }
 var { font-style: normal; }
 sup { font-size: 0.7em; line-height: 0; vertical-align: 0.6em; }
-.op { white-space: pre; }
+.op { white-space: pre-wrap; }   /* long sums may wrap at + and − */
+.term { white-space: nowrap; }
+.margin-note .op { white-space: pre; }   /* notes stay on one line beside their row */
 
 /* Stacked fraction: numerator over denominator. */
 .num { display: inline-flex; align-items: center; vertical-align: middle; white-space: nowrap; }
@@ -260,8 +262,7 @@ sup { font-size: 0.7em; line-height: 0; vertical-align: 0.6em; }
 .arrow { color: var(--muted); }
 
 /* ---------- Matrices: brackets, augmented bar, pivot, changed rows, margin notes ---------- */
-.matrix-scroll,
-.graph-panel {
+.matrix-scroll {
   background-color: var(--panel);
   background-image:
     linear-gradient(var(--grid) 1px, transparent 1px),
@@ -356,6 +357,9 @@ sup { font-size: 0.7em; line-height: 0; vertical-align: 0.6em; }
 
 .graph-panel {
   position: relative;
+  background: var(--panel);   /* no CSS grid here: Chart.js draws the grid to match its ticks */
+  border: 1px solid var(--rule);
+  border-radius: 6px;
   height: 24rem;
   padding: 0.75rem;
 }

@@ -15,10 +15,18 @@
     return node;
   }
 
-  // One place that turns a value into display text. Until M8 the values are floats from
-  // legacy-math.js; at M8 this becomes Frac.toString() / toDecimal() behind the toggle (D-007).
+  // One place that turns a value into display text. Decimals by default (D-025), format per
+  // D-008. Until M8 the values are floats from legacy-math.js; at M8 this becomes
+  // Frac.toDecimal() (or Frac.toString() for fraction mode, which number() draws stacked)
+  // behind the toggle (U3).
   function text(v) {
-    return PCF.legacy.toFractionText(v).replace('-', '−');
+    // shortcut: treats float noise below 1e-12 as 0; goes away with exact Frac at M8.
+    if (Math.abs(v) < 1e-12) return '0';
+    const a = Math.abs(v);
+    const s = a < 1e-4 || a >= 1e6
+      ? v.toExponential(5).replace(/\.?0+e/, 'e').replace('e+', 'e')   // 1.23457e-5
+      : String(Number(v.toPrecision(6)));                              // trims trailing zeros
+    return s.replace(/^-/, '−');   // typographic minus for the sign only
   }
 
   // Sign handling works on the display text, so the UI never does arithmetic on values.
@@ -64,8 +72,10 @@
       if (!first) out.append(el('span', 'op', neg ? ' − ' : ' + '));
       else if (neg) out.append(el('span', 'op', '−'));
       const abs = withoutSign(c);
-      if (abs !== '1' || !sym) out.append(number(abs));
-      if (sym) out.append(...sym);
+      const term = el('span', 'term');   // keeps "0.525x²" together when the line wraps
+      if (abs !== '1' || !sym) term.append(number(abs));
+      if (sym) term.append(...sym);
+      out.append(term);
       first = false;
     });
     if (first) out.append(number('0'));
