@@ -37,24 +37,33 @@
    Contrast ratios (WCAG) against --paper are noted; text needs at least 4.5. */
 :root {
   --paper: #FBF8F1;
-  --panel: #FFFDF8;      /* matrix and graph panels */
+  --panel: #FFFEFA;      /* matrix and graph panels, lifted from the paper */
+  --panel-edge: #DDD5C3; /* soft panel border */
+  --panel-shadow: 0 1px 2px rgb(27 34 51 / 6%), 0 4px 14px rgb(27 34 51 / 5%);
   --ink: #1B2233;        /* 14.96 */
   --muted: #5A6070;      /* 5.92  secondary text */
-  --accent: #B13A12;     /* 5.68  actions and the pivot; white on it 6.03 */
+  --accent: #263A99;     /* 9.22  deep ink-blue for actions and the pivot (hue 230°, no
+                            point colour uses it); white on it 9.78 */
+  --accent-dark: #1C2C78; /* pressed/hover of the primary button */
+  --error: #9E2A14;      /* 7.08  error messages (always with text, never colour alone) */
   --field: #7D7666;      /* 4.25  input borders (UI components need 3) */
   --rule: #D9D1BF;       /* decorative lines only */
   --grid: #ECE5D5;       /* faint graph-paper grid */
   --highlight: #FBEFC4;  /* changed row; ink on it 13.79 */
 
-  /* Point colour thread: point i uses --p(i mod 7). Each is at least 4.5 on --paper
-     and on --highlight. Neighbours in the list are clearly different hues. */
-  --p0: #1F6AA8;  /* blue       5.37 */
-  --p1: #B0306A;  /* raspberry  5.69 */
-  --p2: #2A7349;  /* green      5.43 */
-  --p3: #8A5A00;  /* ochre      5.59 */
-  --p4: #6A4FB0;  /* violet     5.90 */
-  --p5: #00727F;  /* teal       5.33 */
-  --p6: #4B5A1E;  /* olive      7.12 */
+  /* Point colour thread (D-027): point i uses --p(i mod 7), only on small marks (tags,
+     dots). Okabe–Ito colours (colour-blind safe), each darkened along its own hue.
+     Contrast on --paper / --highlight / --panel; white text on each is at least 5.3.
+     Blue is darkened further than needed so it stays apart from sky blue. The order puts
+     the most different hues first (most problems have few points) and keeps neighbours,
+     including p6 → p0 when colours repeat, clearly apart. */
+  --p0: #8F6300;  /* orange         5.01 / 4.62 / 5.31 */
+  --p1: #1571A5;  /* sky blue       5.03 / 4.63 / 5.33 */
+  --p2: #007A59;  /* bluish green   5.04 / 4.64 / 5.35 */
+  --p3: #B04380;  /* reddish purple 5.00 / 4.61 / 5.30 */
+  --p4: #746C09;  /* yellow         5.09 / 4.69 / 5.40 */
+  --p5: #B14E00;  /* vermillion     5.00 / 4.61 / 5.30 */
+  --p6: #00507C;  /* blue           8.12 / 7.48 / 8.61 */
 
   --font-head: "Fraunces", Georgia, serif;
   --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
@@ -119,7 +128,7 @@ h2 { font-size: 1.45rem; margin: 0; }
 
 .lede { color: var(--muted); margin: 0.2rem 0 1.25rem; }
 .muted { color: var(--muted); }
-.error { color: var(--accent); font-weight: 700; margin: 0.25rem 0 0; }
+.error { color: var(--error); font-weight: 700; margin: 0.25rem 0 0; }
 
 .sr-only {
   position: absolute;
@@ -185,7 +194,7 @@ button {
 }
 button:hover:not(:disabled) { background: var(--panel); }
 button.primary { background: var(--accent); border-color: var(--accent); color: #FFFFFF; }
-button.primary:hover { background: #962F0C; }
+button.primary:hover { background: var(--accent-dark); border-color: var(--accent-dark); }
 button.quiet { border-color: transparent; color: var(--accent); text-decoration: underline; }
 button:active:not(:disabled) { transform: translateY(1px); }
 button:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -287,7 +296,8 @@ sup { font-size: 0.7em; line-height: 0; vertical-align: 0.6em; }
     linear-gradient(var(--grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid) 1px, transparent 1px);
   background-size: 1.25rem 1.25rem;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--panel-edge);
+  box-shadow: var(--panel-shadow);
   border-radius: 6px;
 }
 
@@ -377,7 +387,8 @@ sup { font-size: 0.7em; line-height: 0; vertical-align: 0.6em; }
 .graph-panel {
   position: relative;
   background: var(--panel);   /* no CSS grid here: Chart.js draws the grid to match its ticks */
-  border: 1px solid var(--rule);
+  border: 1px solid var(--panel-edge);
+  box-shadow: var(--panel-shadow);
   border-radius: 6px;
   height: 24rem;
   padding: 0.75rem;
