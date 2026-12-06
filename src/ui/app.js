@@ -45,6 +45,7 @@
   // Labels, colours and accessible names follow the row's position.
   function renumber() {
     [...$('pointRows').rows].forEach((tr, i) => {
+      tr.dataset.point = i;
       tr.cells[0].replaceChildren(tag('P', i, i));
       tr.querySelector('.px').setAttribute('aria-label', `x of point ${i + 1}`);
       tr.querySelector('.py').setAttribute('aria-label', `y of point ${i + 1}`);
@@ -100,6 +101,15 @@
     }
     showError('');
     setPoints(PCF.legacy.randomPoints(n));
+  });
+  // Number switch (D-025, D-026): reformats every number without solving again.
+  const switchButtons = document.querySelectorAll('.number-switch button');
+  switchButtons.forEach(button => {
+    button.addEventListener('click', () => {
+      PCF.ui.numberMode = button.dataset.mode;
+      switchButtons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+      PCF.ui.redrawNumbers();
+    });
   });
   $('loadMarketBtn').addEventListener('click', () => {
     const data = PCF.legacy.marketSample;

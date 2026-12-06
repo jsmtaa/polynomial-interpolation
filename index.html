@@ -8,10 +8,35 @@
 </head>
 <body>
 <main class="page">
-  <h1>Polynomial Curve Fitting</h1>
+  <h1>
+    <svg class="logo" viewBox="0 0 48 30" aria-hidden="true" focusable="false">
+      <path d="M3 27 C14 1 32 1 45 22"/>
+      <circle class="d0" cx="7.2" cy="18.8" r="4.2"/>
+      <circle class="d1" cx="23.3" cy="6.9" r="4.2"/>
+      <circle class="d2" cx="41" cy="16.3" r="4.2"/>
+    </svg>
+    Polynomial Curve Fitting
+  </h1>
+
+  <div class="topbar" id="topbar" hidden>
+    <nav class="route" aria-label="Steps">
+      <ol>
+        <li><a href="#step-points">1<span class="sr-only"> Points</span></a></li>
+        <li><a href="#step-equations">2<span class="sr-only"> Equations</span></a></li>
+        <li><a href="#step-matrix">3<span class="sr-only"> Matrix</span></a></li>
+        <li><a href="#step-elimination">4<span class="sr-only"> Elimination</span></a></li>
+        <li><a href="#step-back">5<span class="sr-only"> Back substitution</span></a></li>
+        <li><a href="#step-result">6<span class="sr-only"> Polynomial and graph</span></a></li>
+      </ol>
+    </nav>
+    <div class="number-switch" role="group" aria-label="Show numbers as">
+      <button type="button" data-mode="decimal" aria-pressed="true">0.025<span class="sr-only"> decimals</span></button>
+      <button type="button" data-mode="fraction" aria-pressed="false"><span class="num"><span class="frac"><span class="frac-top">1</span><span class="sr-only">/</span><span class="frac-bottom">40</span></span></span><span class="sr-only"> fractions</span></button>
+    </div>
+  </div>
 
   <ol class="path">
-    <li class="path-step" id="step-points">
+    <li class="path-step" id="step-points" data-step="1">
       <h2>Points</h2>
       <p class="lede">Enter points with different x-values. Exactly one polynomial of degree n − 1 passes through all n of them.</p>
 
@@ -43,31 +68,7 @@
       <p id="inputError" class="error" role="alert"></p>
     </li>
 
-    <li class="path-step" id="step-equations" hidden>
-      <h2>Equations</h2>
-      <p class="lede">Each point gives one equation.</p>
-      <div id="substitution"></div>
-    </li>
-
-    <li class="path-step" id="step-matrix" hidden>
-      <h2>Matrix</h2>
-      <p class="lede">The equations become one augmented matrix [A | y].</p>
-      <div id="matrixForm"></div>
-    </li>
-
-    <li class="path-step" id="step-elimination" hidden>
-      <h2>Elimination</h2>
-      <p class="lede">Row operations make every entry below the diagonal zero.</p>
-      <div id="elimination"></div>
-    </li>
-
-    <li class="path-step" id="step-back" hidden>
-      <h2>Back substitution</h2>
-      <p class="lede">Solve from the last row up, one unknown at a time.</p>
-      <div id="backSubstitution"></div>
-    </li>
-
-    <li class="path-step" id="step-result" hidden>
+    <li class="path-step" id="step-result" data-step="6" hidden>
       <h2>Polynomial &amp; graph</h2>
       <p class="lede">The unknowns are the coefficients of the polynomial.</p>
       <p id="equation" class="equation"></p>
@@ -75,6 +76,31 @@
         <canvas id="chart" role="img" aria-label="Graph of the polynomial through the input points"></canvas>
       </div>
     </li>
+
+    <li class="path-step" id="step-equations" data-step="2" hidden>
+      <h2>Equations</h2>
+      <p class="lede">Each point gives one equation.</p>
+      <div id="substitution"></div>
+    </li>
+
+    <li class="path-step" id="step-matrix" data-step="3" hidden>
+      <h2>Matrix</h2>
+      <p class="lede">The equations become one augmented matrix [A | y].</p>
+      <div id="matrixForm"></div>
+    </li>
+
+    <li class="path-step" id="step-elimination" data-step="4" hidden>
+      <h2>Elimination</h2>
+      <p class="lede">Row operations make every entry below the diagonal zero.</p>
+      <div id="elimination"></div>
+    </li>
+
+    <li class="path-step" id="step-back" data-step="5" hidden>
+      <h2>Back substitution</h2>
+      <p class="lede">Solve from the last row up, one unknown at a time.</p>
+      <div id="backSubstitution"></div>
+    </li>
+
   </ol>
 </main>
 
@@ -94,6 +120,8 @@
 <script src="src/ui/stepper.js"></script>
 <script src="src/ui/graph.js"></script>
 <script src="src/ui/steps.js"></script>
+<script src="src/ui/trace.js"></script>
 <script src="src/ui/app.js"></script>
+<script src="src/ui/route.js"></script>
 </body>
 </html>

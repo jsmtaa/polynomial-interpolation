@@ -6,8 +6,10 @@
   const { el } = PCF.ui;
 
   function stepper(container, panels) {
-    let index = 0;
-    let showAll = false;
+    // Redrawing the same steps (number switch) keeps the position, stored on the container.
+    const same = Number(container.dataset.count) === panels.length;
+    let index = same ? Number(container.dataset.index) : 0;
+    let showAll = same && container.dataset.showAll === 'true';
 
     const prev = el('button', null, 'Previous');
     const next = el('button', null, 'Next');
@@ -28,6 +30,7 @@
       next.disabled = showAll || index === panels.length - 1;
       counter.textContent = showAll ? `All ${panels.length} steps` : `Step ${index + 1} of ${panels.length}`;
       all.setAttribute('aria-pressed', String(showAll));
+      Object.assign(container.dataset, { count: panels.length, index, showAll });
     }
 
     // A disabled button drops keyboard focus, so hand it to the other arrow at the ends.

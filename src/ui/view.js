@@ -15,13 +15,14 @@
     return node;
   }
 
-  // One place that turns a value into display text. Decimals by default (D-025), format per
-  // D-008. Until M8 the values are floats from legacy-math.js; at M8 this becomes
-  // Frac.toDecimal() (or Frac.toString() for fraction mode, which number() draws stacked)
-  // behind the toggle (U3).
+  // One place that turns a value into display text, following the number switch:
+  // decimals by default (D-025, format per D-008) or fractions, which number() draws stacked.
+  // Until M8 the values are floats from legacy-math.js; at M8 this becomes
+  // Frac.toDecimal() / Frac.toString().
   function text(v) {
     // shortcut: treats float noise below 1e-12 as 0; goes away with exact Frac at M8.
     if (Math.abs(v) < 1e-12) return '0';
+    if (PCF.ui.numberMode === 'fraction') return PCF.legacy.toFractionText(v).replace(/^-/, '−');
     const a = Math.abs(v);
     const s = a < 1e-4 || a >= 1e6
       ? v.toExponential(5).replace(/\.?0+e/, 'e').replace('e+', 'e')   // 1.23457e-5
@@ -122,6 +123,7 @@
     rows.forEach((values, i) => {
       const r = top + i;
       const row = addRow();
+      row.dataset.point = opts.rowPoints[i];   // for hover tracing; follows the point through swaps
       const changed = opts.changed && opts.changed.has(i);
       place(row, tag('R', opts.rowPoints[i], i), r, 1, 'rowheader');
       values.forEach((v, j) => {
@@ -156,5 +158,6 @@
   }
 
   PCF.ui = PCF.ui || {};
+  PCF.ui.numberMode = 'decimal';   // 'decimal' | 'fraction', set by the number switch
   Object.assign(PCF.ui, { PALETTE_SIZE, el, text, isNegative, withoutSign, number, tag, sup, sum, matrix });
 })();

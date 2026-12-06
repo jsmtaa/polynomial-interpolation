@@ -49,6 +49,7 @@
     const list = el('ol', 'equations');
     result.substitution.forEach((s, i) => {
       const item = el('li', 'equation-row');
+      item.dataset.point = i;
       const yText = text(s.y);
       item.append(
         tag('P', i, i),
@@ -118,14 +119,17 @@
       panels.push(panel);
     });
     PCF.ui.stepper($('elimination'), panels);   // always holds at least the 'triangular' step
+    return rowPoints;
   }
 
   // "c = (1 − 2d) ÷ 4 = 29/20", for each unknown from the last row up.
-  function renderBack(result) {
+  // rowPoints: the point behind each row of the triangular matrix; row i solves unknown i.
+  function renderBack(result, rowPoints) {
     const back = result.elimination.find(s => s.type === 'back');
     const list = el('ol', 'back-lines');
     back.lines.forEach(l => {
       const item = el('li', 'math');
+      item.dataset.point = rowPoints[l.unknown];
       item.append(unknown(l.unknown), ' = ');
       const terms = l.terms.filter(t => text(t.coef) !== '0');
       const diag = text(l.diag);
@@ -153,26 +157,38 @@
     $('backSubstitution').replaceChildren(list);
   }
 
-  function renderResultStep(points, result, curve) {
+  function renderEquation(result) {
     const n = result.coeffs.length;
-    const eq = $('equation');
-    eq.replaceChildren(
+    $('equation').replaceChildren(
       el('var', null, 'y'), ' = ',
       sum(result.coeffs.map(text), j => (n - 1 - j === 0 ? null : xPower(n - 1 - j)))
     );
-    PCF.ui.drawGraph($('chart'), points, curve);
+  }
+
+  // Everything that shows numbers; redrawn as-is when the number switch changes.
+  let shown = null;
+  function drawNumbers() {
+    renderSubstitution(shown);
+    renderBack(shown, renderElimination(shown));
+    renderEquation(shown);
   }
 
   // points: [{ x, y }] numbers; curve: sampled [{ x, y }] for the graph.
   function renderSteps(points, result, curve) {
-    ['step-equations', 'step-matrix', 'step-elimination', 'step-back', 'step-result']
+    ['step-equations', 'step-matrix', 'step-elimination', 'step-back', 'step-result', 'topbar']
       .forEach(id => { $(id).hidden = false; });
     document.querySelector('.path').classList.add('solved');
-    renderSubstitution(result);
-    renderElimination(result);
-    renderBack(result);
-    renderResultStep(points, result, curve);
+    delete $('elimination').dataset.count;   // a new solve starts the stepper at step 1
+    shown = result;
+    drawNumbers();
+    PCF.ui.drawGraph($('chart'), points, curve);
+  }
+
+  // Number switch: reformat without solving again.
+  function redrawNumbers() {
+    if (shown) drawNumbers();
   }
 
   PCF.ui.renderSteps = renderSteps;
+  PCF.ui.redrawNumbers = redrawNumbers;
 })();
