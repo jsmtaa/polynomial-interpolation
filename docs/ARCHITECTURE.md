@@ -105,6 +105,7 @@ n × (n+1) matrix for elimination, n × 2n `[A | I]` for the inverse):
 { type: 'augmented',  matrix }
 { type: 'swap',       rows: [i, j], matrix }
 { type: 'scale',      row: i, factor: Frac, matrix }                     (Gauss–Jordan only)
+                      row[i] ← factor · row[i], with factor = 1/pivot
 { type: 'eliminate',  pivot: [r, c], ops: [{ target: i, source: r, factor: Frac }], matrix }
                       each op means: row[target] ← row[target] − factor · row[source]
 { type: 'triangular', matrix }                                           (elimination done)
