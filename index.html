@@ -4,340 +4,96 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Polynomial Curve Fitting</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<style>
-  body { font-family: system-ui, sans-serif; max-width: 960px; margin: 0 auto; padding: 16px; background: #fff; color: #222; }
-  section { border: 1px solid #ccc; border-radius: 6px; padding: 12px 16px; margin-bottom: 16px; }
-  h2 { margin-top: 0; font-size: 1.15rem; }
-  input[type=number] { width: 90px; }
-  button { margin: 2px; }
-  .error { color: #b00020; font-weight: bold; }
-  .pass { color: #0a7a2f; font-weight: bold; font-size: 1.3rem; }
-  .fail { color: #b00020; font-weight: bold; font-size: 1.3rem; }
-  .equation { font-size: 1.3rem; font-family: "Cambria Math", serif; overflow-x: auto; }
-  .step { margin: 10px 0; overflow-x: auto; }
-  table.matrix { border-collapse: collapse; font-family: monospace; margin: 4px 0; }
-  table.matrix td { padding: 2px 8px; text-align: right; }
-  table.matrix td.aug { border-left: 2px solid #444; }   /* bar separating A | y */
-  table.matrix td.pivot { background: #ffe9a8; }
-  table.data { border-collapse: collapse; }
-  table.data td, table.data th { border: 1px solid #ccc; padding: 3px 8px; text-align: right; }
-  .hidden { display: none; }
-</style>
+<link rel="stylesheet" href="styles/main.css">
 </head>
 <body>
-<h1>Polynomial Curve Fitting</h1>
+<main class="page">
+  <h1>Polynomial Curve Fitting</h1>
 
-<!-- ============ 1. INPUT ============ -->
-<section>
-  <h2>1. Input points</h2>
-  <label><input type="radio" name="mode" value="manual" checked> Manual</label>
-  <label><input type="radio" name="mode" value="random"> Random</label>
-  <label><input type="radio" name="mode" value="market"> Market data (sample)</label>
+  <ol class="path">
+    <li class="path-step" id="step-points">
+      <h2>Points</h2>
+      <p class="lede">Enter points with different x-values. Exactly one polynomial of degree n − 1 passes through all n of them.</p>
 
-  <div id="randomControls" class="hidden" style="margin-top:8px">
-    How many points? <input type="number" id="randomCount" min="1" value="4">
-    <button id="generateBtn">Generate</button>
-  </div>
-  <div id="marketControls" class="hidden" style="margin-top:8px">
-    <button id="loadMarketBtn">Load sample stock prices</button>
-    <span id="marketInfo"></span>
-  </div>
+      <fieldset class="modes">
+        <legend>Points from</legend>
+        <label><input type="radio" name="mode" value="manual" checked> Typed in</label>
+        <label><input type="radio" name="mode" value="random"> Random</label>
+        <label><input type="radio" name="mode" value="market"> Market data</label>
+      </fieldset>
 
-  <table class="data" style="margin-top:8px">
-    <thead><tr><th>#</th><th>x</th><th>y</th><th></th></tr></thead>
-    <tbody id="pointRows"></tbody>
-  </table>
-  <button id="addRowBtn">+ Add point</button>
-  <button id="solveBtn"><b>Solve</b></button>
-  <p id="inputError" class="error"></p>
-</section>
+      <div id="randomControls" class="controls" hidden>
+        <label for="randomCount">How many points</label>
+        <input type="number" id="randomCount" min="1" value="4">
+        <button type="button" id="generateBtn">Generate</button>
+      </div>
+      <div id="marketControls" class="controls" hidden>
+        <button type="button" id="loadMarketBtn">Load market data</button>
+        <span id="marketInfo" class="muted"></span>
+      </div>
 
-<div id="results" class="hidden">
-  <section><h2>2. Solve with matrices (Gaussian elimination)</h2><div id="steps"></div></section>
-  <section><h2>3. Verify</h2><div id="verify"></div></section>
-  <section>
-    <h2>4. Result</h2>
-    <div id="equation" class="equation"></div>
-    <canvas id="chart" height="140"></canvas>
-  </section>
-</div>
+      <table class="points">
+        <thead><tr><th scope="col">Point</th><th scope="col">x</th><th scope="col">y</th><th scope="col"><span class="sr-only">Remove</span></th></tr></thead>
+        <tbody id="pointRows"></tbody>
+      </table>
+      <div class="controls">
+        <button type="button" id="addRowBtn">Add point</button>
+        <button type="button" id="solveBtn" class="primary">Solve</button>
+      </div>
+      <p id="inputError" class="error" role="alert"></p>
+    </li>
 
-<!-- ===================== MATH (pure functions, no DOM) ===================== -->
-<script id="math">
-// Change this to allow more points. Note: Vandermonde matrices get badly
-// conditioned as n grows, so expect larger rounding errors past ~12 points.
-const MAX_POINTS = 10;
+    <li class="path-step" id="step-equations" hidden>
+      <h2>Equations</h2>
+      <p class="lede">Each point gives one equation.</p>
+      <div id="substitution"></div>
+    </li>
 
-// Build the Vandermonde matrix A, highest power first:
-// row i = [x_i^(n-1), ..., x_i², x_i, 1], so A·c = y with
-// c = [a, b, c, ...] for y = a·x^(n-1) + b·x^(n-2) + ... (textbook order).
-function vandermonde(xs) {
-  const n = xs.length;
-  return xs.map(x => xs.map((_, j) => Math.pow(x, n - 1 - j)));
-}
+    <li class="path-step" id="step-matrix" hidden>
+      <h2>Matrix</h2>
+      <p class="lede">The equations become one augmented matrix [A | y].</p>
+      <div id="matrixForm"></div>
+    </li>
 
-// Name of unknown i: a, b, c, ... (a multiplies the highest power).
-// shortcut: letters run out after z, switch to subscripts if MAX_POINTS > 26.
-const coefName = i => String.fromCharCode(97 + i);
+    <li class="path-step" id="step-elimination" hidden>
+      <h2>Elimination</h2>
+      <p class="lede">Row operations make every entry below the diagonal zero.</p>
+      <div id="elimination"></div>
+    </li>
 
-// Gaussian elimination with partial pivoting on the augmented matrix [A | y].
-// Returns the coefficients plus a list of steps (text + matrix snapshot) for display.
-function gaussianSolve(A, y) {
-  const n = A.length;
-  const M = A.map((row, i) => [...row, y[i]]);    // augmented matrix
-  const copy = () => M.map(r => r.slice());       // snapshot for the step log
-  const steps = [{ text: 'Augmented matrix [A | y]', matrix: copy() }];
+    <li class="path-step" id="step-back" hidden>
+      <h2>Back substitution</h2>
+      <p class="lede">Solve from the last row up, one unknown at a time.</p>
+      <div id="backSubstitution"></div>
+    </li>
 
-  // --- Forward elimination: make everything below the diagonal zero ---
-  for (let col = 0; col < n; col++) {
-    // Partial pivoting: use the row with the largest value in this column
-    // (reduces rounding error and avoids dividing by zero).
-    let best = col;
-    for (let r = col + 1; r < n; r++) if (Math.abs(M[r][col]) > Math.abs(M[best][col])) best = r;
-    if (Math.abs(M[best][col]) < 1e-12) throw new Error('Matrix is singular (are there duplicate x-values?)');
-    if (best !== col) {
-      [M[col], M[best]] = [M[best], M[col]];
-      steps.push({ text: `Swap R${col + 1} ↔ R${best + 1} (largest pivot in column ${col + 1})`, matrix: copy(), pivot: [col, col] });
-    }
+    <li class="path-step" id="step-result" hidden>
+      <h2>Polynomial &amp; graph</h2>
+      <p class="lede">The unknowns are the coefficients of the polynomial.</p>
+      <p id="equation" class="equation"></p>
+      <div class="graph-panel">
+        <canvas id="chart" role="img" aria-label="Graph of the polynomial through the input points"></canvas>
+      </div>
+    </li>
+  </ol>
+</main>
 
-    // Subtract a multiple of the pivot row from every row below it.
-    const ops = [];
-    for (let r = col + 1; r < n; r++) {
-      const factor = M[r][col] / M[col][col];
-      if (factor === 0) continue;
-      for (let k = col; k <= n; k++) M[r][k] -= factor * M[col][k];
-      M[r][col] = 0;                               // exact zero (avoid -1e-17 noise)
-      ops.push(`R${r + 1} ← R${r + 1} − (${fmt(factor)})·R${col + 1}`);
-    }
-    if (ops.length) steps.push({ text: `Eliminate column ${col + 1}: ` + ops.join(';  '), matrix: copy(), pivot: [col, col] });
-  }
-  steps.push({ text: 'Upper triangular form reached.', matrix: copy() });
-
-  // --- Back substitution: solve from the last row upward ---
-  // c_i = (b_i − Σ_{j>i} M[i][j]·c_j) / M[i][i]
-  const c = new Array(n).fill(0);
-  const back = [];
-  for (let i = n - 1; i >= 0; i--) {
-    let sum = M[i][n];
-    const terms = [];
-    for (let j = i + 1; j < n; j++) { sum -= M[i][j] * c[j]; terms.push(`(${fmt(M[i][j])})·${coefName(j)}`); }
-    c[i] = sum / M[i][i];
-    back.push(`${coefName(i)} = (${fmt(M[i][n])}${terms.length ? ' − [' + terms.join(' + ') + ']' : ''}) / ${fmt(M[i][i])} = ${fmt(c[i])}`);
-  }
-  steps.push({ text: 'Back substitution:', lines: back });
-  return { coeffs: c, steps };
-}
-
-// Evaluate polynomial with coefficients highest power first, using Horner's method:
-// ((a·x + b)·x + c)·x + d
-function evalPoly(c, x) {
-  return c.reduce((acc, ci) => acc * x + ci, 0);
-}
-
-// Independent method: Lagrange interpolation, expanded into coefficients.
-// P(x) = Σ y_i · Π_{j≠i} (x − x_j) / (x_i − x_j)
-function lagrangeCoeffs(xs, ys) {
-  const n = xs.length;
-  const result = new Array(n).fill(0);
-  for (let i = 0; i < n; i++) {
-    let basis = [1];          // polynomial coefficients, lowest degree first
-    let denom = 1;
-    for (let j = 0; j < n; j++) {
-      if (j === i) continue;
-      // multiply basis by (x − x_j)
-      const next = new Array(basis.length + 1).fill(0);
-      basis.forEach((b, k) => { next[k + 1] += b; next[k] -= b * xs[j]; });
-      basis = next;
-      denom *= xs[i] - xs[j];
-    }
-    basis.forEach((b, k) => { result[k] += ys[i] * b / denom; });
-  }
-  return result.reverse();    // built lowest degree first; flip to highest first
-}
-
-// Relative-ish closeness check: absolute for small numbers, relative for big ones.
-function close(a, b, tol = 1e-6) {
-  return Math.abs(a - b) <= tol * Math.max(1, Math.abs(a), Math.abs(b));
-}
-
-// Compact number formatting for matrices and steps.
-function fmt(v) {
-  if (Math.abs(v) < 1e-12) return '0';
-  return String(+v.toPrecision(6));
-}
-
-// Validate points: returns an error message, or null if OK.
-function validatePoints(points) {
-  if (points.length < 1) return 'Enter at least one point.';
-  if (points.length > MAX_POINTS) return `At most ${MAX_POINTS} points allowed.`;
-  if (points.some(p => !Number.isFinite(p.x) || !Number.isFinite(p.y))) return 'Every x and y must be a number.';
-  const seen = new Set();
-  for (const p of points) {
-    if (seen.has(p.x)) return `Duplicate x-value ${p.x}: a function can't have two y-values for the same x.`;
-    seen.add(p.x);
-  }
-  return null;
-}
-
-// Full pipeline: solve + verify. Used by the UI and by the self-test.
-function fitPolynomial(points) {
-  const xs = points.map(p => p.x), ys = points.map(p => p.y);
-  const A = vandermonde(xs);
-  const { coeffs, steps } = gaussianSolve(A, ys);
-  const residuals = points.map(p => ({ ...p, fit: evalPoly(coeffs, p.x), err: evalPoly(coeffs, p.x) - p.y }));
-  const lagrange = lagrangeCoeffs(xs, ys);
-  const residualsOk = residuals.every(r => close(r.fit, r.y));
-  const coeffsMatch = coeffs.every((c, i) => close(c, lagrange[i]));
-  return { coeffs, steps, residuals, lagrange, residualsOk, coeffsMatch, pass: residualsOk && coeffsMatch };
-}
-
-// Self-check: runs once on load, results go to the console.
-(function selfTest() {
-  // y = 2x³ − 1.5x² + 4x + 3 through 4 points must recover those coefficients.
-  const pts = [-1, 0, 1, 2].map(x => ({ x, y: 2 * x ** 3 - 1.5 * x ** 2 + 4 * x + 3 }));
-  const r = fitPolynomial(pts);
-  console.assert(r.pass, 'self-test: fit should pass');
-  [2, -1.5, 4, 3].forEach((v, i) => console.assert(close(r.coeffs[i], v), `self-test: coefficient ${coefName(i)}`));
-  console.assert(validatePoints([{ x: 1, y: 1 }, { x: 1, y: 2 }]) !== null, 'self-test: duplicate x');
-})();
-</script>
-
-<!-- ===================== UI ===================== -->
-<script>
-const $ = id => document.getElementById(id);
-let chart = null;
-
-// ---------- Data sources ----------
-// Market data placeholder. To plug in a real source, replace the body of this
-// function with a fetch() that returns the same shape: [{ x, y }, ...].
-async function fetchMarketData() {
-  // Sample closing prices for 5 trading days (x = day number).
-  return { label: 'Sample stock, 5 days', points: [
-    { x: 1, y: 182.5 }, { x: 2, y: 184.1 }, { x: 3, y: 181.9 }, { x: 4, y: 186.3 }, { x: 5, y: 188.0 },
-  ] };
-}
-
-// Random points with distinct integer x-values in [-10, 10] and y in [-10, 10].
-function randomPoints(n) {
-  const xs = [];
-  for (let x = -10; x <= 10; x++) xs.push(x);
-  xs.sort(() => Math.random() - 0.5);              // shortcut: biased shuffle, fine for demo data
-  return xs.slice(0, n).sort((a, b) => a - b).map(x => ({ x, y: Math.round(Math.random() * 200 - 100) / 10 }));
-}
-
-// ---------- Point table ----------
-function addRow(x = '', y = '') {
-  if ($('pointRows').rows.length >= MAX_POINTS) { $('inputError').textContent = `At most ${MAX_POINTS} points allowed.`; return; }
-  const tr = document.createElement('tr');
-  tr.innerHTML = `<td></td>
-    <td><input type="number" step="any" class="px" aria-label="x" value="${x}"></td>
-    <td><input type="number" step="any" class="py" aria-label="y" value="${y}"></td>
-    <td><button aria-label="Remove point">✕</button></td>`;
-  tr.querySelector('button').onclick = () => { tr.remove(); renumber(); };
-  $('pointRows').appendChild(tr);
-  renumber();
-}
-function renumber() { [...$('pointRows').rows].forEach((r, i) => r.cells[0].textContent = i + 1); }
-function setPoints(points) { $('pointRows').innerHTML = ''; points.forEach(p => addRow(p.x, p.y)); }
-function readPoints() {
-  // Empty inputs become NaN, which validatePoints rejects.
-  return [...$('pointRows').rows].map(r => ({
-    x: parseFloat(r.querySelector('.px').value), y: parseFloat(r.querySelector('.py').value),
-  }));
-}
-
-// ---------- Rendering helpers ----------
-function matrixHTML(M, pivot) {
-  const n = M.length;
-  return '<table class="matrix">' + M.map((row, i) => '<tr>' + row.map((v, j) => {
-    const cls = [j === n ? 'aug' : '', pivot && pivot[0] === i && pivot[1] === j ? 'pivot' : ''].join(' ');
-    return `<td class="${cls}">${fmt(v)}</td>`;
-  }).join('') + '</tr>').join('') + '</table>';
-}
-
-const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
-// Turn [a, b, c] (highest power first) into "y = ax² + bx + c".
-function equationText(c) {
-  const terms = [];
-  for (let i = 0; i < c.length; i++) {
-    const k = c.length - 1 - i;                   // power of x for this coefficient
-    const v = +c[i].toFixed(4);                   // round to 4 decimals for display
-    if (v === 0) continue;
-    const abs = Math.abs(v);
-    const num = (abs === 1 && k > 0) ? '' : String(abs);
-    const pow = k === 0 ? '' : k === 1 ? 'x' : 'x' + String(k).split('').map(d => SUP[d]).join('');
-    const sign = v < 0 ? '−' : '+';
-    terms.push(terms.length ? ` ${sign} ${num}${pow}` : `${v < 0 ? '−' : ''}${num}${pow}`);
-  }
-  return 'y = ' + (terms.join('') || '0');
-}
-
-function render(points, r) {
-  // Steps
-  $('steps').innerHTML = `<p>${points.length} points → degree ${points.length - 1} polynomial.
-    Unknowns ${r.coeffs.map((_, i) => coefName(i)).join(', ')} multiply x${points.length > 1 ? '^' + (points.length - 1) : '⁰'} … x⁰
-    (highest power first). Pivot cell highlighted.</p>` +
-    r.steps.map((s, i) => `<div class="step"><b>Step ${i + 1}.</b> ${s.text}` +
-      (s.matrix ? matrixHTML(s.matrix, s.pivot) : '') +
-      (s.lines ? '<pre>' + s.lines.join('\n') + '</pre>' : '') + '</div>').join('');
-
-  // Verification
-  $('verify').innerHTML =
-    '<h3>Plug points back in</h3><table class="data"><tr><th>x</th><th>y</th><th>P(x)</th><th>error</th></tr>' +
-    r.residuals.map(p => `<tr><td>${p.x}</td><td>${p.y}</td><td>${fmt(p.fit)}</td><td>${p.err.toExponential(2)}</td></tr>`).join('') +
-    `</table><p>Residuals ≈ 0: <b>${r.residualsOk ? 'yes' : 'NO'}</b></p>` +
-    '<h3>Cross-check with Lagrange interpolation</h3><table class="data"><tr><th>coef</th><th>Gaussian</th><th>Lagrange</th><th>match</th></tr>' +
-    r.coeffs.map((c, i) => `<tr><td>${coefName(i)} (x^${r.coeffs.length - 1 - i})</td><td>${fmt(c)}</td><td>${fmt(r.lagrange[i])}</td><td>${close(c, r.lagrange[i]) ? '✓' : '✗'}</td></tr>`).join('') +
-    `</table><p class="${r.pass ? 'pass' : 'fail'}">${r.pass ? 'PASS' : 'FAIL'}</p>`;
-
-  // Equation + graph
-  $('equation').textContent = equationText(r.coeffs);
-  const xs = points.map(p => p.x);
-  const lo = Math.min(...xs), hi = Math.max(...xs), pad = (hi - lo || 2) * 0.1;
-  const curve = [];
-  for (let i = 0; i <= 300; i++) { const x = lo - pad + (hi - lo + 2 * pad) * i / 300; curve.push({ x, y: evalPoly(r.coeffs, x) }); }
-  if (chart) chart.destroy();
-  chart = new Chart($('chart'), {
-    type: 'scatter',
-    data: { datasets: [
-      { label: 'Polynomial', data: curve, showLine: true, pointRadius: 0, borderColor: '#2563eb', borderWidth: 2 },
-      { label: 'Input points', data: points, pointRadius: 6, backgroundColor: '#dc2626' },
-    ] },
-    options: { animation: false, scales: { x: { title: { display: true, text: 'x' } }, y: { title: { display: true, text: 'y' } } } },
-  });
-  $('results').classList.remove('hidden');
-}
-
-// ---------- Event wiring ----------
-document.querySelectorAll('input[name=mode]').forEach(radio => radio.onchange = () => {
-  $('randomControls').classList.toggle('hidden', radio.value !== 'random' || !radio.checked);
-  $('marketControls').classList.toggle('hidden', radio.value !== 'market' || !radio.checked);
-});
-$('randomCount').max = MAX_POINTS;
-$('addRowBtn').onclick = () => addRow();
-$('generateBtn').onclick = () => {
-  const n = parseInt($('randomCount').value, 10);
-  if (!(n >= 1 && n <= MAX_POINTS)) { $('inputError').textContent = `Pick between 1 and ${MAX_POINTS} points.`; return; }
-  $('inputError').textContent = '';
-  setPoints(randomPoints(n));
-};
-$('loadMarketBtn').onclick = async () => {
-  const data = await fetchMarketData();
-  $('marketInfo').textContent = data.label;
-  setPoints(data.points.slice(0, MAX_POINTS));
-};
-$('solveBtn').onclick = () => {
-  const points = readPoints();
-  const err = validatePoints(points);
-  $('inputError').textContent = err || '';
-  if (err) return;
-  try { render(points, fitPolynomial(points)); }
-  catch (e) { $('inputError').textContent = e.message; }
-};
-
-// Start with an example: y = 2x³ − 1.5x² + 4x + 3
-setPoints([{ x: -1, y: -4.5 }, { x: 0, y: 3 }, { x: 1, y: 7.5 }, { x: 2, y: 21 }]);
-</script>
+<!-- Load order from docs/ARCHITECTURE.md ("Loading"). Classic scripts so the page runs on file://. -->
+<script src="vendor/chart.umd.min.js"></script>
+<script src="src/namespace.js"></script>
+<script src="src/config.js"></script>
+<script src="src/math/fraction.js"></script>
+<script src="src/math/matrix.js"></script>
+<script src="src/math/polynomial.js"></script>
+<script src="src/math/validate.js"></script>
+<script src="src/math/random.js"></script>
+<script src="src/math/fit.js"></script>
+<script src="data/market.js"></script>
+<script src="src/ui/legacy-math.js"></script>
+<script src="src/ui/view.js"></script>
+<script src="src/ui/stepper.js"></script>
+<script src="src/ui/graph.js"></script>
+<script src="src/ui/steps.js"></script>
+<script src="src/ui/app.js"></script>
 </body>
 </html>
