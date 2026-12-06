@@ -35,13 +35,13 @@ To change a decision: mark the old one `superseded by D-yyy` and add the new one
 | D-025 | Same toggle as D-007, but the **default is decimals** (D-008 format). Fraction mode (stacked fractions) stays available. Solving stays exact (D-003). Swapped rows keep their point's colour (confirmed by the user, 2026-12-06). | The user tested the page: stacked fractions make larger matrices look too complicated; decimals are the standard, easier reading. Exact arithmetic underneath is unchanged, so nothing is lost. |
 | D-026 | Design round 2 per `docs/DESIGN.md` items 6–10: hover-to-trace a point, answer first (points + graph at the top), logo mark, sticky progress route, decimal/fraction switch. Skipped: fading zeros, handwritten notes, print layout, click-to-add points. UI guardrails: typeui fundamentals skill (`.claude/skills/typeui-fundamentals`). | Chosen by the user after the first test. Hover-tracing makes the colour thread interactive, which helps beginners follow one point through the method. Answer first puts the result where it is seen. |
 | D-027 | Colour refinement per `docs/DESIGN.md` items 11–14: colour budget, Okabe–Ito-based point palette, ink-blue accent separate from the points, lifted panels. Considered and not chosen: typeui "riso" and "terracotta" styles. | Checked against the typeui fundamentals: 7 strong point colours plus a rust accent competed for attention, the rust was close to two point colours, and several point colours were hard to tell apart with colour blindness. Okabe–Ito is a published colour-blind-safe palette. |
+| D-028 | Limits (was O-002): **MAX_POINTS = 25**, **WARN_DEGREE = 10**, **RANDOM_LIMITS = { maxN: 25, minX: −100, maxX: 100, minY: −100, maxY: 100, maxDecimals: 2 }**. No fraction speed-up for now. | From the M9 benchmark (see Measurements, 2026-12-06): the answer is always exact, so the limit is about time. At 25 points the slowest realistic input solves in about 0.5–1 s; at 30 the hidden inverse takes 3–6 s and at 40 the solve takes 5–8 s. 25 covers the 23-month market set (D-023) with room. The warning starts at degree 10 because that is where Runge swinging becomes clearly visible for evenly spaced x, so the market set (degree 22) shows it (D-014). |
 
 ## Open
 
 | ID | Question | Notes |
 |---|---|---|
 | O-001 | **Verification.** The user answered "skip both" to the question about the residual check and the Lagrange cross-check. That conflicts with the original requirement that the output "verifies the answer". | Waiting for clarification. Don't build verification until this is resolved. |
-| O-002 | **Point limit and warning threshold.** The user wants the highest limit that doesn't break. | Set from the benchmark (task M9): speed of exact solving and of rendering. |
 | O-005 | **Market sub-range:** can the user pick which months to fit? | Undecided (user left it open on 2026-12-06). Until decided, `data/market.js` holds only the D-023 range. The converter takes the range as a setting, so including more months later is a re-run, not a rewrite. |
 | O-007 | **Hosting** for classmates (e.g. GitHub Pages). | Static site, so any static host works. |
 | O-008 | **Deadline.** | Not given yet. |
@@ -62,3 +62,23 @@ checked by the program's own PASS test.
 
 Conclusion: with floats, the old limit of 10 points was already at the failure point for
 day or month numbers. This led to D-003.
+
+**2026-12-06: exact solver benchmark (task M9, `node tools/benchmark.js`).** Single runs
+on Node 24, milliseconds; timings vary up to about 3× between runs. Every run was exact
+(P(xᵢ) = yᵢ checked). Inputs: *typed* = x with 1 decimal in [−20, 20], y with 2 decimals
+in [−100, 100]; *random* = integer x in [−100, 100], y with 2 decimals; *market* = x = 1..n,
+y like 58.1234.
+
+| n | typed: solve / inverse | random: solve / inverse | market: solve / inverse |
+|---|---|---|---|
+| 10 | 10 / 11 | 7 / 7 | 1.5 / 3 |
+| 20 | 188 / 510 | 194 / 530 | 19 / 47 |
+| 23 | 376 / 1,504 | 607 / 456 | 105–499 / 224–346 |
+| 25 | 552 / 661 | 1,117 / 1,022 | 60 / 142 |
+| 30 | 1,378 / 2,998 | 1,037 / 2,698 | 176 / 952 |
+| 40 | 8,145 / 17,895 | 5,511 / 8,231 | 915 / 2,149 |
+| 50 | 32,592 / 89,475 | (stopped at 45) | 6,948 / 10,364 |
+
+About 90% of the time is spent in the gcd of large BigInt fractions. The numbers grow
+because exact elimination keeps every digit, which is the price of D-003.
+Conclusion: D-028 (25 points).
